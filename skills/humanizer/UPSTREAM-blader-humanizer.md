@@ -11,12 +11,21 @@
 
 ## What we changed locally, and why
 1. **Credit line added** (Owner rule, credit third-party skills). The writing toolkit also adds its location, rules, and write-target instructions.
-2. **No guide-specific adaptation**: the skill runs as upstream wrote it. Its own Voice section applies (a writing sample, if one is given, overrides the dash rule).
+2. **Voice guide first** (2026-11-27). Voice: reads `guides/voice.md` and the samples it names before marking; falls back to the kind of text only with no guide and no sample, and says so.
+3. **Guide overrides patterns** (2026-11-27). Voice: a guide ruling on a construction wins over a numbered pattern; the construction is not listed as a remaining tell. §8 (dashes) carries a short cross-reference to this rule.
+4. **Workflow scope** (2026-11-27). How to work: in the article workflow the skill edits sentences and phrasing only, and lists tells that need restructuring under "Needs a structural fix". Upstream behaviour stands on other text.
+5. **Markers preserved** (2026-11-27). How to work: `[NEEDS INPUT: ...]`, `[unverified]`, `[LINK: ...]`, `[SOURCE: ...]`, claims lists and `## Notes` blocks stay unchanged and attached to their claims.
+6. **Write target and review hash** (2026-11-27). What to return: file mode on an article edits `articles/<folder>/article.md` in place and reports a summary; the draft is hashed again if the pass runs after a persona round.
+7. **Missing files** (2026-11-27). Locations: a failed `paths --require-private` or an absent guide is reported, never skipped silently.
+8. **Evals** (2026-11-27). `evals/evals.json` holds three local evals for items 3 to 5.
+
+Every local addition sits between `<!-- LOCAL ... -->` and `<!-- /LOCAL -->` comments in `SKILL.md`, except the one-phrase note at the start of the §8 rule.
 
 ## How it is used
-Use file mode after the persona round and before the author reads the draft. It is a prose pass only: code, paths, YAML frontmatter and link targets stay unchanged, and no fact may be added or dropped.
+Use file mode on `article.md` after `article-refiner` and before the author reads the draft. The draft is then hashed and goes to the persona round (`draft-persona-fanout`). It is a prose pass only: code, paths, YAML frontmatter and link targets stay unchanged, and no fact may be added or dropped.
 
 ## Refresh checklist (on a new upstream pin)
 1. Fetch the new commit's `SKILL.md` and `LICENSE` (`gh api repos/blader/humanizer/contents/...?ref=<sha>`); record the commit and tree.
 2. Read the whole new `SKILL.md` before installing (it is instructions to an agent); diff it against this pin.
 3. Re-apply the credit line; update this file's pin, tree and version.
+4. Re-apply local changes 2 to 7 above (the `LOCAL` blocks and the §8 note), then check that `evals/evals.json` still matches the skill's behaviour.

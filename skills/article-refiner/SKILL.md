@@ -23,6 +23,8 @@ The article folder relative to `private_root` is `articles/<YYYY-MM-DD-slug>/`, 
 `article.md`, `notes.md`, and `reviews/round-N/`.
 The voice and positioning guides are `guides/voice.md` and `guides/positioning.md` relative to `private_root`.
 
+Before editing, read both guides. Treat the voice guide's rulings as binding on the rewrite: where it rules on a construction, punctuation mark, phrase or habit, follow it. If a guide is missing, say which one in your output and proceed from the draft's own voice.
+
 ## Purpose
 
 Turn a rough draft into a polished, Substack-ready piece of writing. The author
@@ -33,15 +35,17 @@ actually arguing.
 
 This is a writing/editing skill, not a fact-checking or research skill, and
 not a strategy skill. Stay inside prose: structure, clarity, flow, voice,
-opening, closing. Two adjacent concerns are explicitly out of scope and
+opening, closing. Three adjacent concerns are explicitly out of scope and
 handled by other skills — don't drift into them even if it would be easy to:
 
 - **Visual suggestions** (images, diagrams, charts to accompany the piece) →
   `visual-asset-proposal`
 - **Audience/persona fit** (how different reader segments will react) →
   `draft-persona-fanout`
+- **Sentence-level removal of AI-writing tells** (stock phrases, forced
+  contrasts, dash habits, filler) → `humanizer`, the next step after refining
 
-If the user asks for either of those alongside a refine request, do the prose
+If the user asks for any of those alongside a refine request, do the prose
 refinement and note that the other concern is handled by its own skill rather
 than attempting it yourself.
 
@@ -69,7 +73,7 @@ else. Concretely:
   thesis because it seems more defensible.
 - **Preserve the voice.** Keep the author's characteristic word choices,
   sentence rhythm, level of formality, and any recurring turns of phrase.
-  Read a paragraph or two before editing to calibrate to their voice, and
+  In addition to the voice guide, read a paragraph or two of the draft before editing to calibrate to their voice, and
   edit *within* it rather than overwriting it with a generic "polished
   newsletter" register.
 - **Never invent specifics.** Do not add statistics, dates, company names,
@@ -204,6 +208,12 @@ it's context for the author, not a second draft.]
 
 [bullet list of specifics that need the author to fill in, or "None — the
 draft didn't lean on any facts/figures I couldn't verify from the text."]
+
+## Next steps
+
+Run `humanizer` on the refined draft (file mode), then the author reads it.
+After that, hash the draft (`scripts/writing article hash`) and run the
+persona round (`draft-persona-fanout`).
 ```
 
 Always output the full refined draft (not just a diff or excerpted

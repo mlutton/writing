@@ -76,6 +76,7 @@ private repo, prefer the supplied personas and mention that the files are availa
 
 Before the round, compute the SHA-256 of the exact draft text. Hash pasted text as
 UTF-8 and hash file input as read, preserving line endings and trailing newlines.
+The hash is taken after the refine and humanize passes. If the draft changes after a round for any reason, hash it again before the next round.
 Record the hash at the top of the round output. If saving the round, write its output
 under the article’s `reviews/round-N/`.
 

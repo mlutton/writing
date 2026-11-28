@@ -11,4 +11,5 @@
 4. The agent proposes a working title and outline through `interview-to-draft`.
    The author accepts the outline before the agent writes the first draft.
 5. The agent delivers the draft, claims list, flagged mentions, and open
-   questions through `interview-to-draft`. The author takes over refinement.
+   questions through `interview-to-draft`. Go to
+   [Refine and humanize](refine-and-humanize.md).

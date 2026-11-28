@@ -1,10 +1,10 @@
 # Writing tooling
 
-This repository holds tooling for an author’s article workflow with coding agents. The author works through question rounds, refines a first draft, runs persona review rounds, publishes the article by hand, and adds a published entry.
+This repository holds tooling for an author’s article workflow with coding agents. The workflow runs in this order: the author answers question rounds and the agent drafts (`interview-to-draft`); the draft is refined for structure, hook, flow and close (`article-refiner`); the humanizer removes AI-writing tells at sentence level (`humanizer`); the author reads the draft; the draft is hashed and goes through persona review rounds (`draft-persona-fanout`), hashed again whenever its text changes; visuals are proposed (`visual-asset-proposal`); the author publishes by hand and adds a published entry.
 
 Tooling and published entries are public. The private repo holds guides, personas, topics, drafts, and full article text. Keeping that material in a separate tree reduces the risk of including it when copying or sharing this repository.
 
-- `skills/` holds `interview-to-draft`, `article-refiner`, `draft-persona-fanout`, `visual-asset-proposal`, and `humanizer`.
+- `skills/` holds, in workflow order, `interview-to-draft`, `article-refiner`, `humanizer` (runs after refining and before the review hash), `draft-persona-fanout`, and `visual-asset-proposal`. Rewriting skills read the private voice guide first.
 - `agents/` is reserved for agent definitions.
 - `scripts/` holds the writing commands and guard.
 - `.githooks/` and `.github/workflows/` run local and continuous integration checks.
@@ -31,4 +31,6 @@ Use `--help` on any command for its options. Topic, article, and publish command
 accept `--json`.
 
 The five skills, writing commands, and runbooks for drafting, reviewing, and
-publishing are available. Seeding legacy material is still to come.
+publishing are available. Legacy content was seeded on 2026-11-18; no runbook was written for it.
+
+Run the tests with `python3 -B -m unittest scripts/test_guard.py scripts/test_header.py scripts/test_figure.py scripts/test_writing.py`.

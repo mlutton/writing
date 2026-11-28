@@ -10,7 +10,7 @@ _Avoid_: pitch, ticket
 
 ### Draft
 
-The working text of an article in progress.
+The working text of an article in progress. It is refined, then given a [Humanizer pass](#humanizer-pass), before it is hashed for a persona round.
 
 _Avoid_: manuscript, rough copy
 
@@ -40,13 +40,13 @@ _Avoid_: focus group, panel
 
 ### Review hash
 
-A fingerprint that identifies the exact draft text reviewed in a round.
+A fingerprint that identifies the exact draft text reviewed in a round. Taken after the [Humanizer pass](#humanizer-pass) and again whenever the text changes.
 
 _Avoid_: version label, revision number
 
 ### Guide
 
-A reference that records the author’s preferences for writing or presentation.
+A reference that records the author’s preferences for writing or presentation. See also [Voice guide](#voice-guide).
 
 _Avoid_: playbook, recipe
 
@@ -73,3 +73,21 @@ _Avoid_: scratch space, local cache
 A check for material that should stay out of the public repo.
 
 _Avoid_: linter, formatter
+
+### Voice guide
+
+The private guide that holds the author’s voice and sentence-level rulings. Rewriting skills read it first, and its rulings override their built-in patterns.
+
+_Avoid_: style sheet, tone doc
+
+### Humanizer pass
+
+The sentence-level pass that removes AI-writing tells. It runs after refining and before the review hash.
+
+_Avoid_: AI detector, rewrite
+
+### Series
+
+A named set of articles that share a `series` value in their frontmatter. The repo holds no series plan. `standalone` marks an article outside any series.
+
+_Avoid_: collection, campaign

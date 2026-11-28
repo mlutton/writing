@@ -92,9 +92,13 @@ Done when the author has all four.
 
 ## 7. Hand back
 
-State the stages that follow. The author refines the draft, then a refining pass
-polishes the prose. Persona review rounds follow, with the exact draft hashed
-before each round. A visuals proposal follows. The author publishes by hand
-and then runs `scripts/writing publish` to record the published entry.
+State the stages that follow, in this order:
+
+1. Refine: `article-refiner` works on structure, the opening hook, flow and the close.
+2. Humanize: `humanizer` works on sentences and phrasing.
+3. The author reads the draft.
+4. Hash the draft (`scripts/writing article hash`), then run the persona round with `draft-persona-fanout`. If the text changes after a round, hash it again before the next round.
+5. Visuals: `visual-asset-proposal`.
+6. The author publishes by hand, then runs `scripts/writing publish` to record the published entry.
 
 Done when the author has the handoff. End the skill here.
