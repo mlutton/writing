@@ -25,12 +25,13 @@ Run `scripts/install-hooks` from the repo root. Copy `examples/settings.example.
 - `scripts/writing article list` — list articles, optionally filtered by status.
 - `scripts/writing header init`, `build` and `check` — make and check an article's header image (needs Chromium; see the runbook).
 - `scripts/writing figure init`, `build` and `check` — make and check an article's in-article figures from small TOML inputs (needs Chromium; see the runbook).
+- `scripts/writing check` — check the private repo's records against a baseline (see the runbook).
 - `scripts/writing publish` — preview a published entry or record it with the author's `--yes`.
 
-Use `--help` on any command for its options. Topic, article, and publish commands
+Use `--help` on any command for its options. Topic, article, check, and publish commands
 accept `--json`.
 
 The five skills, writing commands, and runbooks for drafting, reviewing, and
 publishing are available. Legacy content was seeded on 2026-11-18; no runbook was written for it.
 
-Run the tests with `python3 -B -m unittest scripts/test_guard.py scripts/test_header.py scripts/test_figure.py scripts/test_writing.py`.
+Run the tests with `python3 -B -m unittest scripts/test_guard.py scripts/test_header.py scripts/test_figure.py scripts/test_writing.py scripts/test_check.py`.

@@ -141,6 +141,42 @@ class GuardTests(unittest.TestCase):
                 self.assertEqual(result.stderr, "")
                 self.assertNotIn(term.lower(), result.stdout.lower())
 
+    def test_denylist_file_from_environment_wins_over_private_repo(self):
+        listed = self.workspace / "ci-denylist.txt"
+        term = "A confidential sample term"
+        listed.write_text(f"# Comment\n{term}\nre:sample-[0-9]+\n", encoding="utf-8")
+        other = self.workspace / "private"
+        (other / "settings").mkdir(parents=True)
+        (other / "settings/guard-denylist.txt").write_text("unrelated words\n")
+        self.env["WRITING_PRIVATE"] = str(other)
+        self.env["GUARD_DENYLIST_FILE"] = str(listed)
+        self.write("README.md", term + "\nsample-42\nunrelated words\n")
+        result = self.run_guard("--all")
+        self.assert_finding(result, "README.md", "denylist")
+        self.assert_finding(result, "README.md", "denylist", 2)
+        self.assertNotIn("README.md:3:", result.stdout)
+        self.assertEqual(result.stderr, "")
+
+    def test_denylist_file_that_cannot_be_read_is_an_error(self):
+        self.env["GUARD_DENYLIST_FILE"] = str(self.workspace / "missing.txt")
+        result = self.run_guard("--all")
+        self.assertEqual(result.returncode, 2)
+        self.assertEqual(result.stdout, "")
+
+    def test_denylist_hit_never_prints_the_term(self):
+        listed = self.workspace / "ci-denylist.txt"
+        term = "zebra-crossing-sample"
+        listed.write_text(f"{term}\nre:giraffe-[0-9]+\n", encoding="utf-8")
+        self.env["GUARD_DENYLIST_FILE"] = str(listed)
+        self.write("docs/note.md", f"has {term} here\ngiraffe-7\n")
+        result = self.run_guard("--all")
+        self.assertEqual(result.stdout.splitlines(), [
+            "docs/note.md:1: denylist: restricted term",
+            "docs/note.md:2: denylist: restricted term",
+        ])
+        self.assertNotIn("zebra", result.stdout + result.stderr)
+        self.assertNotIn("giraffe", result.stdout + result.stderr)
+
     def test_inline_exemption_applies_to_one_rule_and_line(self):
         email = "person" + "@sample.invalid"
         self.write("README.md", f"{email} guard: allow email\n")

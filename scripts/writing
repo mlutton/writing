@@ -625,6 +625,18 @@ def figure_check(args, public, private):
     return 1 if failed else 0
 
 
+def check_module():
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    import writing_check
+    return writing_check
+
+
+def records_check(args, public, private):
+    result, status, lines = check_module().run(public, private, write=args.write_baseline)
+    output(args, result, lines)
+    return status
+
+
 @contextmanager
 def locked(root):
     """Serialize commands that read or change the same private repo."""
@@ -699,6 +711,10 @@ def main():
     figure_verify.add_argument("folder", nargs="?", type=folder_arg)
     figure_verify.add_argument("--all", action="store_true",
                                help="check every article with figures")
+
+    records = command(commands, "check", records_check, "check the private repo's records")
+    records.add_argument("--write-baseline", action="store_true",
+                         help="rewrite settings/check-baseline.txt from the current findings")
 
     publication = command(commands, "publish", publish, "record an article already published")
     publication.add_argument("folder", type=folder_arg)
