@@ -46,6 +46,8 @@ questions in the same form.
   where every figure comes from, and what may be named. Ask about any potential
   employer mention and flag it for the author. Never add an employer's name or
   employment-status wording; what is said about either is the author's decision.
+  Write neutrally about any employer, and flag any sentence that passes judgment
+  on one.
 - **C. Design and business questions** — Settle scope and length, fit with the
   series, working title direction, deliberate omissions, visuals worth planning,
   and any other decision that would change the piece if made later.
@@ -81,6 +83,8 @@ Mark each unsourced item `[unverified]` in the draft and list it under
 `## Open questions`. List every employer mention under `## Flagged for the author`.
 Never add an employer's name or employment-status wording, and never remove or
 soften what the author wrote about either; that is the author's decision alone.
+Write neutrally about any employer. List any sentence that passes judgment on an
+employer under `## Flagged for the author`, with its wording left to the author.
 
 Done when every figure has a Sources entry or an `[unverified]` mark.
 
