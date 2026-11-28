@@ -1,8 +1,11 @@
 """Test `scripts/writing check` against small fictional private repos."""
 
+import ast
+import hashlib
 import json
 import os
 from pathlib import Path
+import re
 import shutil
 import subprocess
 import sys
@@ -11,6 +14,15 @@ import unittest
 
 
 SCRIPTS = Path(__file__).resolve().parent
+
+
+def digest(value):
+    """The key form of a value taken from a file."""
+    return "v-" + hashlib.sha256(value.encode("utf-8")).hexdigest()[:10]
+
+
+OTHER = "article-status:articles/2026-02-01-other/article.md:" + digest("finished")
+TWO = "article-status:articles/2026-02-02-two/article.md:" + digest("odd")
 
 
 class CheckTests(unittest.TestCase):
@@ -101,7 +113,7 @@ class CheckTests(unittest.TestCase):
 
     def test_article_status_unknown(self):
         self.article("2026-02-01-other", status="finished")
-        self.assertEqual(self.new_keys(), ["article-status:articles/2026-02-01-other/article.md:finished"])
+        self.assertEqual(self.new_keys(), [OTHER])
 
     def test_article_without_frontmatter(self):
         path = self.private / "articles" / "2026-02-01-bare" / "article.md"
@@ -162,7 +174,7 @@ class CheckTests(unittest.TestCase):
     def test_series_part_duplicate_flags_the_unpublished_twin(self):
         self.article("2026-02-01-draft-part", status="draft", series="tools", part="1")
         self.assertEqual(self.new_keys(),
-                         ["series-part-duplicate:articles/2026-02-01-draft-part/article.md:tools/1"])
+                         ["series-part-duplicate:articles/2026-02-01-draft-part/article.md:" + digest("tools") + "/1"])
 
     def test_series_part_standalone_and_missing_are_ignored(self):
         self.article("2026-02-01-a", status="draft", series="tools", part="standalone")
@@ -175,7 +187,7 @@ class CheckTests(unittest.TestCase):
     def test_topic_link(self):
         cases = {
             "2026-02-01-a": ("[[shelves]]", "topic-link:articles/2026-02-01-a/article.md:not-a-slug"),
-            "2026-02-02-b": ("no-such-topic", "topic-link:articles/2026-02-02-b/article.md:missing:no-such-topic"),
+            "2026-02-02-b": ("no-such-topic", "topic-link:articles/2026-02-02-b/article.md:missing:" + digest("no-such-topic")),
             "2026-02-03-c": ("shelves", None),
         }
         for folder, (topic, _) in cases.items():
@@ -187,8 +199,8 @@ class CheckTests(unittest.TestCase):
         self.topic("bad-status", status="done")
         self.topic("bad-origin", origin="guessed")
         self.assertEqual(self.new_keys(), [
-            "topic-fields:topics/bad-origin.md:origin-value:guessed",
-            "topic-fields:topics/bad-status.md:status-value:done",
+            "topic-fields:topics/bad-origin.md:origin-value:" + digest("guessed"),
+            "topic-fields:topics/bad-status.md:status-value:" + digest("done"),
             "topic-fields:topics/no-origin.md:origin-missing",
         ])
 
@@ -200,10 +212,10 @@ class CheckTests(unittest.TestCase):
             "`personas/*.md`, `docs/<name>.md`, `scripts/other.py` and "
             "`research/gone.md` again.\n")
         (self.private / "articles" / "notes.md").write_text("`research/elsewhere.md`\n")
-        self.assertEqual(self.new_keys(), [
-            "dead-path:guides/voice.md:research/gone.md",
-            "dead-path:guides/voice.md:topics/gone.md",
-        ])
+        self.assertEqual(self.new_keys(), sorted([
+            "dead-path:guides/voice.md:" + digest("research/gone.md"),
+            "dead-path:guides/voice.md:" + digest("topics/gone.md"),
+        ]))
 
     def test_secret_reports_file_and_line_never_the_match(self):
         token = "gh" + "p_" + "a" * 36
@@ -222,61 +234,99 @@ class CheckTests(unittest.TestCase):
 
     # Keys never echo raw text.
 
-    def test_unsafe_status_value_is_not_echoed(self):
-        secret = "ghp_" + "A1b2" * 9
-        self.article("2026-02-01-other", status=secret)
-        result = self.run_check("--json", code=1)
-        self.assertNotIn(secret, result.stdout + result.stderr)
-        self.assertEqual(self.new_keys(),
-                         ["article-status:articles/2026-02-01-other/article.md:unknown"])
-
-    def test_lowercase_credential_shaped_value_is_not_echoed(self):
-        secret = "gh" + "p_" + "a" * 36
-        self.article("2026-02-01-other", status=secret)
-        result = self.run_check("--json", code=1)
-        self.assertNotIn(secret, result.stdout)
-        self.assertEqual(self.new_keys(),
-                         ["article-status:articles/2026-02-01-other/article.md:unknown"])
-
     def test_missing_status_has_its_own_token(self):
         self.article("2026-02-01-other", status="draft", drop=("status",))
         self.assertEqual(self.new_keys(),
                          ["article-status:articles/2026-02-01-other/article.md:missing"])
 
-    def test_unsafe_values_in_other_keys_use_fixed_tokens(self):
-        secret = "ghp_" + "A1b2" * 9
-        self.article("2026-02-01-a", status="draft", series=secret, part="3")
-        self.article("2026-02-02-b", status="draft", series=secret, part="3")
-        self.topic("odd-status", status=secret)
-        self.topic("odd-origin", origin="A B")
-        self.article("2026-02-03-c", status="draft", topic=secret)
-        (self.private / "guides" / "g.md").write_text(f"`research/{secret}.md`\n")
-        result = self.run_check("--json", code=1)
-        self.assertNotIn(secret, result.stdout + result.stderr)
-        keys = self.new_keys()
-        self.assertIn("topic-fields:topics/odd-status.md:status-value:unknown", keys)
-        self.assertIn("topic-fields:topics/odd-origin.md:origin-value:unknown", keys)
-        self.assertIn("series-part-duplicate:articles/2026-02-02-b/article.md:unknown/3", keys)
-        self.assertIn("dead-path:guides/g.md:unknown-1", keys)
+    def test_secret_like_and_odd_values_never_appear_anywhere(self):
+        values = {
+            "hex": "0123456789abcdef0123456789abcdef01234567",
+            "lowercased key": "akia" + "abcd1234efgh5678",
+            "base64": "dGhpcyBpcyBhIHRva2Vu+Zm9vYmFy/ZGF0YQ==",
+            "long": "s" * 200,
+            "spaced": "Caf\u00e9 \u00fcn\u00efcode words here",
+        }
+        for number, (name, value) in enumerate(values.items(), 1):
+            with self.subTest(name=name):
+                self.article(f"2026-02-0{number}-odd", status=value, series=value, part="4",
+                             topic=None)
+                self.article(f"2026-03-0{number}-twin", status="draft", series=value, part="4")
+                self.topic(f"odd-{number}", status=value, origin=value)
+        result = self.run_check("--json", "--write-baseline", code=0)
+        baseline = (self.private / "settings" / "check-baseline.txt").read_text(
+            encoding="utf-8")
+        listing = self.run_check().stdout
+        for name, value in values.items():
+            for where in (result.stdout, result.stderr, baseline, listing):
+                self.assertNotIn(value, where, name)
+        self.assertEqual(self.new_keys(), [])
+        self.assertIn(digest(values["hex"]), baseline)
 
-    def test_unsafe_key_in_a_duplicate_is_not_echoed(self):
+    def test_messages_say_the_value_is_not_shown(self):
+        self.article("2026-02-01-other", status="finished")
+        message = self.keys()["new"][0]["message"]
+        self.assertIn("value not shown", message)
+        self.assertNotIn("finished", message)
+
+    def test_different_unknown_values_on_one_note_are_different_keys(self):
+        self.topic("t", origin="first guess")
+        first = self.new_keys()
+        self.topic("t", origin="second guess")
+        second = self.new_keys()
+        self.assertEqual(len(first), 1)
+        self.assertEqual(len(second), 1)
+        self.assertNotEqual(first, second)
+        self.assertTrue(first[0].endswith(":origin-value:" + digest("first guess")))
+        self.baseline(*first)
+        self.assertEqual(self.new_keys(), second)
+
+    def test_a_dead_path_keeps_its_key_when_another_is_inserted_above(self):
+        guide = self.private / "guides" / "g.md"
+        guide.write_text("`research/two.md`\n")
+        before = self.new_keys()
+        guide.write_text("`research/one.md` and `research/two.md`\n")
+        after = self.new_keys()
+        self.assertIn(before[0], after)
+        self.assertEqual(len(after), 2)
+
+    def test_topic_and_duplicate_key_values_are_digested(self):
+        self.article("2026-02-01-a", status="draft", topic="no-such-topic")
         path = self.private / "topics" / "dup.md"
         path.write_text("---\nstatus: proposed\norigin: idea\nfirst_seen: 2026-01-01\n"
                         "Token-AbC: x\nToken-AbC: y\n---\n")
-        self.assertEqual(self.new_keys(),
-                         ["frontmatter-duplicate-key:topics/dup.md:unknown"])
+        keys = self.new_keys()
+        self.assertIn("frontmatter-duplicate-key:topics/dup.md:" + digest("Token-AbC"), keys)
+        self.assertIn("topic-link:articles/2026-02-01-a/article.md:missing:"
+                      + digest("no-such-topic"), keys)
+
+    def test_secret_keys_stay_readable_with_a_count(self):
+        token = "gh" + "p_" + "a" * 36
+        (self.private / "guides" / "notes.md").write_text(f"{token}\n")
+        subprocess.run(["git", "add", "-A"], cwd=self.private, check=True)
+        self.assertEqual(self.new_keys(), ["secret:guides/notes.md:1"])
+
+    def test_missing_values_keep_fixed_tokens(self):
+        self.article("2026-02-01-other", status="draft", drop=("status",))
+        path = self.private / "articles" / "2026-02-02-bare" / "article.md"
+        path.parent.mkdir()
+        path.write_text("No frontmatter.\n")
+        self.assertEqual(self.new_keys(), [
+            "article-status:articles/2026-02-01-other/article.md:missing",
+            "article-status:articles/2026-02-02-bare/article.md:no-frontmatter",
+        ])
 
     def test_topic_link_missing_names_a_safe_slug(self):
         self.article("2026-02-01-a", status="draft", topic="no-such-topic")
         self.assertEqual(self.new_keys(),
-                         ["topic-link:articles/2026-02-01-a/article.md:missing:no-such-topic"])
+                         ["topic-link:articles/2026-02-01-a/article.md:missing:" + digest("no-such-topic")])
 
     def test_a_different_bad_value_is_a_new_key(self):
         self.topic("t", status="done")
-        self.baseline("topic-fields:topics/t.md:status-value:done")
+        self.baseline("topic-fields:topics/t.md:status-value:" + digest("done"))
         self.run_check(code=0)
         self.topic("t", status="finished")
-        self.assertEqual(self.new_keys(), ["topic-fields:topics/t.md:status-value:finished"])
+        self.assertEqual(self.new_keys(), ["topic-fields:topics/t.md:status-value:" + digest("finished")])
 
     def test_secret_keys_count_occurrences_not_lines(self):
         token = "gh" + "p_" + "a" * 36
@@ -295,19 +345,19 @@ class CheckTests(unittest.TestCase):
         self.article("2026-02-09-q", status="draft", series="tools", part="2")
         keys = self.new_keys()
         self.assertEqual(len(keys), 3, keys)
-        self.assertTrue(all(k.endswith(":tools/2") for k in keys), keys)
+        self.assertTrue(all(k.endswith(":" + digest("tools") + "/2") for k in keys), keys)
 
     def test_quoted_and_plain_numbers_match(self):
         self.article("2026-02-01-a", status="draft", series="tools", part="'1'")
         self.assertEqual(self.new_keys(),
-                         ["series-part-duplicate:articles/2026-02-01-a/article.md:tools/1"])
+                         ["series-part-duplicate:articles/2026-02-01-a/article.md:" + digest("tools") + "/1"])
 
     def test_non_numeric_parts_stay_as_written(self):
         self.article("2026-02-01-a", status="draft", series="tools", part="intro")
         self.article("2026-02-02-b", status="draft", series="tools", part="intro")
         self.article("2026-02-03-c", status="draft", series="tools", part="outro")
         self.assertEqual(self.new_keys(),
-                         ["series-part-duplicate:articles/2026-02-02-b/article.md:tools/intro"])
+                         ["series-part-duplicate:articles/2026-02-02-b/article.md:" + digest("tools") + "/" + digest("intro")])
 
     # Dead paths.
 
@@ -320,10 +370,10 @@ class CheckTests(unittest.TestCase):
             "```\n`research/in-fence.md`\n```\n"
             "~~~sh\n`research/in-tilde.md`\n~~~\n"
             "`docs/anything.md`\n`research/after.md`\n")
-        self.assertEqual(self.new_keys(), [
-            "dead-path:guides/deep/er/g.md:research/after.md",
-            "dead-path:guides/deep/er/g.md:research/gone.md",
-        ])
+        self.assertEqual(self.new_keys(), sorted([
+            "dead-path:guides/deep/er/g.md:" + digest("research/after.md"),
+            "dead-path:guides/deep/er/g.md:" + digest("research/gone.md"),
+        ]))
 
     # Folders and duplicate keys.
 
@@ -340,17 +390,119 @@ class CheckTests(unittest.TestCase):
         path = self.article("2026-02-01-dup", status="draft")
         path.write_text("---\ntitle: A\nstatus: draft\nstatus: published\n---\n")
         self.assertEqual(self.new_keys(),
-                         ["frontmatter-duplicate-key:articles/2026-02-01-dup/article.md:status"])
+                         ["frontmatter-duplicate-key:articles/2026-02-01-dup/article.md:" + digest("status")])
 
-    def test_codes_in_runbook_match_the_code(self):
+    def test_every_code_the_module_can_emit_is_listed(self):
+        sys.path.insert(0, str(SCRIPTS))
+        import writing_check
+        tree = ast.parse((SCRIPTS / "writing_check.py").read_text(encoding="utf-8"))
+        literal = {node.args[0].value for node in ast.walk(tree)
+                   if isinstance(node, ast.Call) and getattr(node.func, "id", "") == "Finding"
+                   and node.args and isinstance(node.args[0], ast.Constant)}
+        self.assertEqual(literal, set(writing_check.CODES))
+        with self.assertRaises(AssertionError):
+            writing_check.Finding("not-a-code", "x")
+
+    def test_runbook_list_of_codes_equals_the_code_list(self):
         sys.path.insert(0, str(SCRIPTS))
         import writing_check
         runbook = (SCRIPTS.parent / "docs" / "runbooks" / "check-the-records.md").read_text()
-        for code in writing_check.CODES:
-            self.assertIn(f"`{code}`", runbook)
-        count = f"{len(writing_check.CODES)} finding codes"
-        self.assertIn(count, runbook)
-        self.assertIn(count, writing_check.__doc__)
+        listed = set()
+        for line in runbook.splitlines():
+            if line.startswith("   - `"):
+                listed.update(re.findall(r"`([a-z-]+)`", line.split(":", 1)[0]))
+        self.assertEqual(listed, set(writing_check.CODES))
+        self.assertIn(f"{len(writing_check.CODES)} finding codes", runbook)
+
+    def test_docstring_list_of_codes_equals_the_code_list(self):
+        sys.path.insert(0, str(SCRIPTS))
+        import writing_check
+        doc = " ".join(writing_check.__doc__.split())
+        match = re.search(r"CODES\): (.*?)\. A finding", doc)
+        self.assertTrue(match)
+        self.assertEqual({c.strip() for c in match[1].split(",")}, set(writing_check.CODES))
+        self.assertIn(f"{len(writing_check.CODES)} finding codes", doc)
+
+    # Robustness.
+
+    def test_huge_and_odd_series_parts_never_crash(self):
+        huge = "9" * 400
+        for number, part in enumerate((huge, huge, "9007199254740993", "9007199254740992",
+                                       "nan", "nan", "inf", "1e5", "1e5", "02", "2.0", "2.50",
+                                       "2.5"), 1):
+            self.article(f"2026-02-{number:02d}-p", status="draft", series="tools", part=part)
+        result = self.run_check("--json", code=1)
+        self.assertNotIn("Traceback", result.stderr)
+        keys = [k for k in self.new_keys() if k.startswith("series-part-duplicate:")]
+        tails = sorted(k.rsplit(":", 1)[1].split("/", 1)[1] for k in keys)
+        self.assertEqual(tails, sorted([
+            digest(huge), digest("nan"), digest("1e5"), "2", "2.5"]))
+
+    def test_distinct_big_numbers_are_not_equal(self):
+        self.article("2026-02-01-a", status="draft", series="tools", part="9007199254740993")
+        self.article("2026-02-02-b", status="draft", series="tools", part="9007199254740992")
+        self.assertEqual(self.new_keys(), [])
+
+    def test_an_error_in_one_file_becomes_a_finding(self):
+        sys.path.insert(0, str(SCRIPTS))
+        import writing_check
+        self.topic("boom")
+        self.topic("fine", status="done")
+        real = writing_check.read_fields
+
+        def explode(path):
+            if path.name == "boom.md":
+                raise RuntimeError("secret detail from the file")
+            return real(path)
+
+        writing_check.read_fields = explode
+        try:
+            found = writing_check.find_findings(self.public, self.private)
+        finally:
+            writing_check.read_fields = real
+        by_key = {f.key: f for f in found}
+        self.assertIn("check-error:topics/boom.md", by_key)
+        message = by_key["check-error:topics/boom.md"].message
+        self.assertIn("RuntimeError", message)
+        self.assertNotIn("secret detail", message)
+        self.assertIn("topic-fields:topics/fine.md:status-value:" + digest("done"), by_key)
+
+    # Nits.
+
+    def test_a_dangling_symlink_under_articles_is_a_finding(self):
+        (self.private / "articles" / "2026-03-01-gone").symlink_to("nowhere")
+        self.assertEqual(self.new_keys(), ["article-folder:articles/2026-03-01-gone"])
+
+    def test_indented_code_blocks_are_skipped_and_list_continuations_are_not(self):
+        (self.private / "guides" / "g.md").write_text(
+            "Text.\n\n    `research/in-code.md`\n\n"
+            "- item\n\n    `research/in-list.md`\n\n"
+            "Paragraph.\n    `research/lazy.md`\n")
+        keys = self.new_keys()
+        self.assertEqual(keys, sorted([
+            "dead-path:guides/g.md:" + digest("research/in-list.md"),
+            "dead-path:guides/g.md:" + digest("research/lazy.md")]))
+
+    @unittest.skipIf(os.geteuid() == 0, "root ignores folder permissions")
+    def test_read_only_folder_explains_the_baseline_was_not_written(self):
+        self.article("2026-02-01-other", status="finished")
+        folder = self.private / "settings"
+        folder.chmod(0o555)
+        try:
+            result = self.run_check("--write-baseline", code=2)
+        finally:
+            folder.chmod(0o755)
+        self.assertIn("baseline could not be written", result.stderr)
+        self.assertIn("settings/check-baseline.txt", result.stderr)
+        self.assertNotIn(".check-baseline-", result.stderr)
+
+    def test_comments_above_keys_survive_a_second_write(self):
+        self.article("2026-02-01-other", status="finished")
+        self.run_check("--write-baseline", code=0)
+        path = self.private / "settings" / "check-baseline.txt"
+        path.write_text(path.read_text().replace(OTHER, "# an odd status\n" + OTHER))
+        self.run_check("--write-baseline", code=0)
+        self.assertIn("# an odd status\n" + OTHER, path.read_text())
 
     # Baseline.
 
@@ -358,19 +510,19 @@ class CheckTests(unittest.TestCase):
         self.article("2026-02-01-other", status="finished")
         self.article("2026-02-02-two", status="odd")
         self.baseline("# header", "",
-                      "article-status:articles/2026-02-01-other/article.md:finished",
+                      OTHER,
                       "topic-fields:topics/long-gone.md:origin-missing")
         result = self.keys()
         self.assertFalse(result["ok"])
         self.assertEqual([i["key"] for i in result["new"]],
-                         ["article-status:articles/2026-02-02-two/article.md:odd"])
+                         [TWO])
         self.assertEqual([i["key"] for i in result["known"]],
-                         ["article-status:articles/2026-02-01-other/article.md:finished"])
+                         [OTHER])
         self.assertEqual(result["stale"], ["topic-fields:topics/long-gone.md:origin-missing"])
 
     def test_known_findings_pass_and_stale_only_warns(self):
         self.article("2026-02-01-other", status="finished")
-        self.baseline("article-status:articles/2026-02-01-other/article.md:finished",
+        self.baseline(OTHER,
                       "dead-path:guides/old.md:research/old.md")
         result = self.run_check(code=0)
         self.assertIn("known: 1", result.stdout)
@@ -380,10 +532,10 @@ class CheckTests(unittest.TestCase):
     def test_human_output_lists_new_findings_first(self):
         self.article("2026-02-01-other", status="finished")
         self.article("2026-02-02-two", status="odd")
-        self.baseline("article-status:articles/2026-02-01-other/article.md:finished")
+        self.baseline(OTHER)
         lines = self.run_check(code=1).stdout.splitlines()
         self.assertTrue(lines[0].startswith("new:"), lines)
-        self.assertIn("article-status:articles/2026-02-02-two/article.md:odd", lines[1])
+        self.assertIn(TWO, lines[1])
         self.assertEqual(lines[-2:], ["known: 1", "stale: 0"])
 
     def test_check_never_writes_without_the_flag(self):
@@ -402,7 +554,7 @@ class CheckTests(unittest.TestCase):
         self.run_check("--write-baseline", code=0)
         text = (self.private / "settings" / "check-baseline.txt").read_text()
         self.assertIn("# keep this note", text)
-        self.assertIn("article-status:articles/2026-02-01-other/article.md:finished", text)
+        self.assertIn(OTHER, text)
         self.assertNotIn("old.md", text)
         self.run_check(code=0)
 
@@ -411,12 +563,12 @@ class CheckTests(unittest.TestCase):
         self.run_check("--write-baseline", code=0)
         text = (self.private / "settings" / "check-baseline.txt").read_text()
         self.assertTrue(text.startswith("#"))
-        self.assertIn("article-status:articles/2026-02-01-other/article.md:finished", text)
+        self.assertIn(OTHER, text)
 
     def test_baseline_tolerates_a_byte_order_mark(self):
         self.article("2026-02-01-other", status="finished")
         (self.private / "settings" / "check-baseline.txt").write_bytes(
-            b"\xef\xbb\xbf" + b"article-status:articles/2026-02-01-other/article.md:finished\n")
+            b"\xef\xbb\xbf" + OTHER.encode() + b"\n")
         self.run_check(code=0)
 
     def test_undecodable_baseline_is_a_clear_error(self):
@@ -434,24 +586,24 @@ class CheckTests(unittest.TestCase):
         self.article("2026-02-01-other", status="finished")
         self.article("2026-02-02-two", status="odd")
         original = ("# top\n\n# about the first\n"
-                    "article-status:articles/2026-02-01-other/article.md:finished\n"
+                    + OTHER + "\n"
                     "\n# about the stale one\nentry-orphan:published/old.md\n\n# end\n")
         (self.private / "settings" / "check-baseline.txt").write_text(original)
         result = self.run_check("--write-baseline", "--json", code=0)
         text = (self.private / "settings" / "check-baseline.txt").read_text()
         self.assertEqual(text, "# top\n\n# about the first\n"
-                         "article-status:articles/2026-02-01-other/article.md:finished\n"
+                         + OTHER + "\n"
                          "\n# about the stale one\n\n# end\n"
-                         "article-status:articles/2026-02-02-two/article.md:odd\n")
+                         + TWO + "\n")
         wrote = json.loads(result.stdout)["wrote"]
-        self.assertEqual(wrote["added"], ["article-status:articles/2026-02-02-two/article.md:odd"])
+        self.assertEqual(wrote["added"], [TWO])
         self.assertEqual(wrote["removed"], ["entry-orphan:published/old.md"])
 
     def test_write_baseline_prints_added_keys(self):
         self.article("2026-02-01-other", status="finished")
         out = self.run_check("--write-baseline", code=0).stdout
         self.assertIn("added: 1", out)
-        self.assertIn("  article-status:articles/2026-02-01-other/article.md:finished", out)
+        self.assertIn("  " + OTHER, out)
 
     def test_write_baseline_is_atomic_and_leaves_no_temporary_files(self):
         self.article("2026-02-01-other", status="finished")

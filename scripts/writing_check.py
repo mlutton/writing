@@ -1,14 +1,21 @@
 """Check the private repo's records, for `scripts/writing check`.
 
-Each check is a small function that yields findings. There are 12 finding codes (see
-CODES). A finding has a stable key of the form `code:relative-path[:detail]`. A key
-never holds raw frontmatter or file text: a value appears in a key only when it matches
-SAFE, and otherwise a fixed token stands in for it. The private repo may list known keys
-in `settings/check-baseline.txt`; those are reported as known and do not fail the run.
-The check only reads, except that `--write-baseline` rewrites the baseline file.
+Each check is a small function that yields findings. There are 13 finding codes (see
+CODES): article-status, article-folder, frontmatter-duplicate-key, published-fields,
+entry-missing, entry-orphan, entry-mismatch, series-part-duplicate, topic-link,
+topic-fields, dead-path, secret, check-error. A finding has a stable key of the form
+`code:relative-path[:detail]`. No key, message or JSON field ever holds a value taken
+from a file: where a key must tell values apart it carries `v-` and the first 10 hex
+characters of the value's SHA-256. The relative path of the file, a fixed field name, a
+short normalised part number and the `secret` occurrence count may stay readable. A
+check that fails unexpectedly on one file becomes a `check-error` finding for that file
+and the run goes on. The private repo may list known keys in
+`settings/check-baseline.txt`; those are reported as known and do not fail the run. The
+check only reads, except that `--write-baseline` rewrites the baseline file.
 """
 
 from datetime import date
+import hashlib
 import json
 import os
 from pathlib import Path
@@ -24,7 +31,7 @@ TOPIC_REQUIRED = ("status", "origin", "first_seen")
 CODES = (
     "article-status", "article-folder", "frontmatter-duplicate-key", "published-fields",
     "entry-missing", "entry-orphan", "entry-mismatch", "series-part-duplicate",
-    "topic-link", "topic-fields", "dead-path", "secret",
+    "topic-link", "topic-fields", "dead-path", "secret", "check-error",
 )
 ENTRY_FIELDS = ("title", "url", "published_date", "series")
 BASELINE = Path("settings") / "check-baseline.txt"
@@ -43,17 +50,21 @@ FIELD = re.compile(r"([A-Za-z0-9_-]+):[ \t]*(.*?)\s*$")
 PATH_PREFIXES = ("guides/", "articles/", "personas/", "topics/", "research/")
 LINE_SUFFIX = re.compile(r"(?::[0-9]+){1,2}$")
 FENCE = re.compile(r"[ ]{0,3}(`{3,}|~{3,})")
-# A value may appear in a finding key only if it matches this: lowercase letters, digits,
-# hyphens, underscores, dots and slashes, at most 40 characters.
-SAFE = re.compile(r"[a-z0-9][a-z0-9._/-]{0,39}")
-NUMBER = re.compile(r"[0-9]+(?:\.[0-9]*)?")
+LISTED_FENCE = re.compile(r"[ \t]*(`{3,}|~{3,})")
+LIST_ITEM = re.compile(r"[ ]{0,3}(?:[-*+]|[0-9]{1,9}[.)])[ \t]")
+NUMBER = re.compile(r"([0-9]+)(?:\.([0-9]*))?")
+# A part number up to this many digits stays readable in a key; longer ones use a digest.
+READABLE_DIGITS = 6
 BACKTICKED = re.compile(r"`([^`\s]+)`")
 LINKED = re.compile(r"\]\(([^)\s]+)\)")
 NOT_A_PATH = re.compile(r"[*<>{}$|\\]|\.\.\.|://")
 
 
 class Finding:
+    """One problem. The code must be in CODES, so an unknown code fails at once."""
+
     def __init__(self, code, path, detail=None, message=""):
+        assert code in CODES, f"unknown finding code {code!r}"
         self.code, self.path, self.detail, self.message = code, path, detail, message
         self.key = ":".join(part for part in (code, path, detail) if part is not None)
 
@@ -61,24 +72,31 @@ class Finding:
         return {"key": self.key, "code": self.code, "message": self.message}
 
 
-CREDENTIAL = []  # the guard's credential pattern, once find_findings has loaded it
+def digest(value):
+    """What a key holds in place of a value taken from a file: `v-` and 10 hex characters."""
+    return "v-" + hashlib.sha256(value.encode("utf-8", "replace")).hexdigest()[:10]
 
 
-def safe(value, empty="missing"):
-    """The value if it is safe to put in a key, else a fixed token."""
-    if not value:
-        return empty
-    if not SAFE.fullmatch(value) or any(p.search(value) for p in CREDENTIAL):
-        return "unknown"
-    return value
+def shown(value, empty="missing"):
+    """A value as a key detail: the digest, or a fixed token when there is no value."""
+    return digest(value) if value else empty
 
 
 def part_number(value):
-    """Series parts that are numbers compare as numbers: 2, "02" and 2.0 are one part."""
-    if NUMBER.fullmatch(value):
-        number = float(value)
-        return str(int(number)) if number == int(number) else value
-    return value
+    """Numeric series parts in normal form, compared without floats: 2, "02", 2.0 and 2.50
+    are the parts 2, 2, 2 and 2.5. Anything else (nan, inf, 1e5, words) stays as written."""
+    match = NUMBER.fullmatch(value)
+    if not match:
+        return value
+    fraction = (match[2] or "").rstrip("0")
+    return (match[1].lstrip("0") or "0") + (f".{fraction}" if fraction else "")
+
+
+def part_detail(part):
+    """The key form of a part: a short normalised number as is, anything else a digest."""
+    if NUMBER.fullmatch(part) and len(part.replace(".", "")) <= READABLE_DIGITS:
+        return part
+    return digest(part)
 
 
 def scalar(value):
@@ -132,57 +150,46 @@ def relative(root, path):
     return path.relative_to(root).as_posix()
 
 
-def load_articles(private):
-    """[(folder, relative path, fields or None, duplicate keys)] for every article folder."""
-    found = []
-    base = private / "articles"
-    for item in sorted(base.iterdir()) if base.is_dir() else []:
-        article = item / "article.md"
-        if FOLDER.fullmatch(item.name) and not item.is_symlink() and article.is_file():
-            fields, duplicates = read_matter(article)
-            found.append((item.name, relative(private, article), fields, duplicates))
-    return found
+def listing(base, pattern=None):
+    """The sorted entries of a folder; [] when it does not exist."""
+    if not base.is_dir():
+        return []
+    return sorted(base.glob(pattern) if pattern else base.iterdir())
 
 
-def check_article_folders(private):
-    base = private / "articles"
-    for item in sorted(base.iterdir()) if base.is_dir() else []:
-        if item.name.startswith(".") or not item.is_dir():
-            continue
-        if item.is_symlink() or not FOLDER.fullmatch(item.name):
-            message = "this folder under articles/ is not a dated article folder"
-        elif not (item / "article.md").is_file():
-            message = "this article folder has no article.md"
-        else:
-            continue
-        yield Finding("article-folder", relative(private, item), None, message)
+def check_article_folder(private, item):
+    if item.name.startswith("."):
+        return
+    if item.is_symlink() or not item.is_dir():
+        # A dangling symlink is not a directory either; report it instead of skipping it.
+        if not item.is_symlink():
+            return
+        message = "this entry under articles/ is not a dated article folder"
+    elif not FOLDER.fullmatch(item.name):
+        message = "this folder under articles/ is not a dated article folder"
+    elif not (item / "article.md").is_file():
+        message = "this article folder has no article.md"
+    else:
+        return
+    yield Finding("article-folder", relative(private, item), None, message)
 
 
-def check_duplicate_keys(private, articles):
-    """Repeated frontmatter keys in articles and topic notes."""
-    seen = [(path, duplicates) for _, path, _, duplicates in articles]
-    topics = private / "topics"
-    for item in sorted(topics.glob("*.md")) if topics.is_dir() else []:
-        seen.append((relative(private, item), read_matter(item)[1]))
-    for path, duplicates in seen:
-        for name in duplicates:
-            yield Finding("frontmatter-duplicate-key", path, safe(name),
-                          "a frontmatter key appears twice; the first value wins")
+def check_duplicate_keys(path, duplicates):
+    """Repeated frontmatter keys in an article or topic note."""
+    for name in duplicates:
+        yield Finding("frontmatter-duplicate-key", path, shown(name),
+                      "a frontmatter key appears twice (value not shown); "
+                      "the first value wins")
 
 
-def check_article_status(articles):
-    for _, path, fields, _ in articles:
-        if fields is None:
-            yield Finding("article-status", path, "no-frontmatter",
-                          "the article has no readable frontmatter")
-        elif fields.get("status") not in ARTICLE_STATUSES:
-            yield Finding("article-status", path, safe(fields.get("status")),
-                          "the article's status is not one the CLI knows")
-
-
-def published(articles):
-    return [(folder, path, fields) for folder, path, fields, _ in articles
-            if fields and fields.get("status") == "published"]
+def check_article_status(path, fields):
+    if fields is None:
+        yield Finding("article-status", path, "no-frontmatter",
+                      "the article has no readable frontmatter")
+    elif fields.get("status") not in ARTICLE_STATUSES:
+        yield Finding("article-status", path, shown(fields.get("status")),
+                      "the status field of this article is not one the CLI knows "
+                      "(value not shown)")
 
 
 def valid_date(value):
@@ -192,123 +199,136 @@ def valid_date(value):
         return False
 
 
-def check_published_fields(articles):
-    for _, path, fields in published(articles):
-        if not fields.get("url"):
-            yield Finding("published-fields", path, "url", "a published article needs a url")
-        if not valid_date(fields.get("published_date")):
-            yield Finding("published-fields", path, "published_date",
-                          "a published article needs a published_date in YYYY-MM-DD form")
+def check_published_fields(path, fields):
+    if not fields or fields.get("status") != "published":
+        return
+    if not fields.get("url"):
+        yield Finding("published-fields", path, "url", "a published article needs a url")
+    if not valid_date(fields.get("published_date")):
+        yield Finding("published-fields", path, "published_date",
+                      "a published article needs a published_date in YYYY-MM-DD form")
 
 
-def check_entries(public, private, articles):
+def check_entry(entries, folder, path, fields):
+    if not fields or fields.get("status") != "published":
+        return
+    entry = entries.get(folder)
+    if entry is None:
+        yield Finding("entry-missing", path, None, "no published entry in the public repo")
+        return
+    entry_fields = read_fields(entry) or {}
+    for field in ENTRY_FIELDS:
+        if (fields.get(field) or "") != (entry_fields.get(field) or ""):
+            yield Finding("entry-mismatch", path, field,
+                          f"the article and its published entry differ in {field}")
+
+
+def published_entries(public):
     entries = {}
-    directory = public / "published"
-    for item in sorted(directory.glob("*.md")) if directory.is_dir() else []:
+    for item in listing(public / "published", "*.md"):
         if item.name != "README.md":
             entries[item.stem] = item
-    names = set()
-    for folder, path, fields in published(articles):
-        names.add(folder)
-        entry = entries.get(folder)
-        if entry is None:
-            yield Finding("entry-missing", path, None,
-                          "no published entry in the public repo")
-            continue
-        entry_fields = read_fields(entry) or {}
-        for field in ENTRY_FIELDS:
-            if (fields.get(field) or "") != (entry_fields.get(field) or ""):
-                yield Finding("entry-mismatch", path, field,
-                              f"the article and its published entry differ in {field}")
-    for stem, entry in entries.items():
-        if stem not in names:
-            yield Finding("entry-orphan", relative(public, entry), None,
-                          "no published article matches this entry")
+    return entries
 
 
-def check_series_parts(articles):
-    groups = {}
-    for folder, path, fields, _ in articles:
-        part = part_number((fields or {}).get("series_part") or "")
-        series = (fields or {}).get("series")
-        if series and part and part != "standalone":
-            groups.setdefault((series, part), []).append(
-                (fields.get("status") != "published", folder, path))
+def check_orphan(public, entry, names):
+    if entry.stem not in names:
+        yield Finding("entry-orphan", relative(public, entry), None,
+                      "no published article matches this entry")
+
+
+def series_member(path, folder, fields):
+    """((series, part), sort key) of an article that belongs to a numbered series."""
+    part = part_number((fields or {}).get("series_part") or "")
+    series = (fields or {}).get("series")
+    if series and part and part != "standalone":
+        return (series, part), (fields.get("status") != "published", folder, path)
+    return None
+
+
+def series_findings(groups):
     for (series, part), members in groups.items():
         # The published article (or the earliest folder) owns the part; the rest repeat it.
         for _, _, path in sorted(members)[1:]:
-            yield Finding("series-part-duplicate", path, f"{safe(series)}/{safe(part)}",
-                          "another article in the series already uses this series_part")
+            yield Finding("series-part-duplicate", path, f"{shown(series)}/{part_detail(part)}",
+                          "the series_part of this article repeats one already used in "
+                          "its series (value not shown)")
 
 
-def check_topic_links(private, articles):
-    for _, path, fields, _ in articles:
-        topic = (fields or {}).get("topic")
-        if not topic:
-            continue
-        if not SLUG.fullmatch(topic):
-            yield Finding("topic-link", path, "not-a-slug", "topic is not a bare slug")
-        elif not (private / "topics" / f"{topic}.md").is_file():
-            yield Finding("topic-link", path, f"missing:{safe(topic)}",
-                          "topic names a note that does not exist")
+def check_topic_link(private, path, fields):
+    topic = (fields or {}).get("topic")
+    if not topic:
+        return
+    if not SLUG.fullmatch(topic):
+        yield Finding("topic-link", path, "not-a-slug", "topic is not a bare slug")
+    elif not (private / "topics" / f"{topic}.md").is_file():
+        yield Finding("topic-link", path, f"missing:{digest(topic)}",
+                      "the topic field of this article names a note that does not exist "
+                      "(value not shown)")
 
 
-def check_topic_fields(private):
-    base = private / "topics"
-    for item in sorted(base.glob("*.md")) if base.is_dir() else []:
-        path = relative(private, item)
-        fields = read_fields(item)
-        if fields is None:
-            yield Finding("topic-fields", path, "no-frontmatter", "the topic has no frontmatter")
-            continue
-        for name in TOPIC_REQUIRED:
-            if not fields.get(name):
-                yield Finding("topic-fields", path, f"{name}-missing",
-                              f"the topic lacks {name}")
-        for name, allowed in (("status", TOPIC_STATUSES), ("origin", TOPIC_ORIGINS)):
-            if fields.get(name) and fields[name] not in allowed:
-                yield Finding("topic-fields", path, f"{name}-value:{safe(fields[name])}",
-                              f"the topic's {name} is outside the CLI's vocabulary")
+def check_topic_fields(private, item):
+    path = relative(private, item)
+    fields = read_fields(item)
+    if fields is None:
+        yield Finding("topic-fields", path, "no-frontmatter", "the topic has no frontmatter")
+        return
+    for name in TOPIC_REQUIRED:
+        if not fields.get(name):
+            yield Finding("topic-fields", path, f"{name}-missing", f"the topic lacks {name}")
+    for name, allowed in (("status", TOPIC_STATUSES), ("origin", TOPIC_ORIGINS)):
+        if fields.get(name) and fields[name] not in allowed:
+            yield Finding("topic-fields", path, f"{name}-value:{digest(fields[name])}",
+                          f"the {name} field of this topic is outside the CLI's vocabulary "
+                          "(value not shown)")
 
 
-def outside_fences(text):
-    """The lines of a guide that are not inside a fenced code block."""
-    fence = None
+def outside_code(text):
+    """The lines of a guide that are not in a fenced or an indented code block.
+
+    An indented block is code only after a blank line (or another code line) and outside a
+    list item, where a deeper indent only continues the item."""
+    fence, in_list, in_code, after_blank = None, False, False, True
     for line in text.splitlines():
-        match = FENCE.match(line)
-        if fence is None:
-            if match:
-                fence = match[1]
-                continue
-            yield line
-        elif match and match[1][0] == fence[0] and len(match[1]) >= len(fence) \
-                and not line.strip().strip(fence[0]):
-            fence = None
-
-
-def check_dead_paths(private):
-    base = private / "guides"
-    for item in sorted(base.rglob("*.md")) if base.is_dir() else []:
-        if item.is_symlink() or not item.is_file():
+        match = (LISTED_FENCE if in_list else FENCE).match(line)
+        if fence is not None:
+            if match and match[1][0] == fence[0] and len(match[1]) >= len(fence) \
+                    and not line.strip().strip(fence[0]):
+                fence = None
             continue
-        text = "\n".join(outside_fences(item.read_text(encoding="utf-8", errors="replace")))
-        seen, unsafe = set(), 0
-        for match in sorted((*BACKTICKED.finditer(text), *LINKED.finditer(text)),
-                            key=lambda m: m.start()):
-            target = re.split(r"#", match[1], maxsplit=1)[0].rstrip(".,:;")
-            target = LINE_SUFFIX.sub("", target).rstrip(".,:;")
-            if (target in seen or not target.startswith(PATH_PREFIXES)
-                    or NOT_A_PATH.search(target)):
-                continue
-            seen.add(target)
-            if not (private / target).exists():
-                if safe(target) != "unknown":
-                    detail = target
-                else:
-                    unsafe += 1
-                    detail = f"unknown-{unsafe}"
-                yield Finding("dead-path", relative(private, item), detail,
-                              "a guide points at a path that does not exist")
+        if not line.strip():
+            after_blank = True
+            yield line
+            continue
+        indented = line.startswith(("    ", "\t"))
+        if indented and not in_list and (after_blank or in_code):
+            in_code = True
+        elif match:
+            fence, in_code = match[1], False
+        else:
+            in_code = False
+            if not indented:
+                in_list = bool(LIST_ITEM.match(line))
+            yield line
+        after_blank = False
+
+
+def check_dead_paths(private, item):
+    if item.is_symlink() or not item.is_file():
+        return
+    text = "\n".join(outside_code(item.read_text(encoding="utf-8", errors="replace")))
+    seen = set()
+    for match in sorted((*BACKTICKED.finditer(text), *LINKED.finditer(text)),
+                        key=lambda m: m.start()):
+        target = re.split(r"#", match[1], maxsplit=1)[0].rstrip(".,:;")
+        target = LINE_SUFFIX.sub("", target).rstrip(".,:;")
+        if (target in seen or not target.startswith(PATH_PREFIXES)
+                or NOT_A_PATH.search(target)):
+            continue
+        seen.add(target)
+        if not (private / target).exists():
+            yield Finding("dead-path", relative(private, item), digest(target),
+                          "a guide points at a path that does not exist (value not shown)")
 
 
 def tracked_files(private):
@@ -319,20 +339,18 @@ def tracked_files(private):
             if p.is_file() and ".git" not in p.relative_to(private).parts]
 
 
-def check_secrets(private, credential):
-    for item in tracked_files(private):
-        try:
-            lines = item.read_text(encoding="utf-8").splitlines()
-        except (OSError, UnicodeDecodeError):
-            continue
-        count = 0
-        for number, line in enumerate(lines, 1):
-            if credential.search(line):
-                count += 1
-                # Keyed by occurrence, not line, so the key survives edits above it.
-                yield Finding("secret", relative(private, item), str(count),
-                              f"a credential-like pattern on line {number} "
-                              "(the text is not shown)")
+def check_secret(private, item, credential):
+    try:
+        lines = item.read_text(encoding="utf-8").splitlines()
+    except (OSError, UnicodeDecodeError):
+        return
+    count = 0
+    for number, line in enumerate(lines, 1):
+        if credential.search(line):
+            count += 1
+            # Keyed by occurrence, not line, so the key survives edits above it.
+            yield Finding("secret", relative(private, item), str(count),
+                          f"a credential-like pattern on line {number} (the text is not shown)")
 
 
 def credential_pattern(public):
@@ -348,20 +366,66 @@ def credential_pattern(public):
 
 def find_findings(public, private):
     credential = credential_pattern(public)
-    CREDENTIAL[:] = [credential]
-    articles = load_articles(private)
-    found = [
-        *check_article_folders(private),
-        *check_duplicate_keys(private, articles),
-        *check_article_status(articles),
-        *check_published_fields(articles),
-        *check_entries(public, private, articles),
-        *check_series_parts(articles),
-        *check_topic_links(private, articles),
-        *check_topic_fields(private),
-        *check_dead_paths(private),
-        *check_secrets(private, credential),
-    ]
+    found = []
+
+    def guarded(path, work):
+        """Run one unit of work; an unexpected error becomes a finding for `path`."""
+        try:
+            return list(work())
+        except AssertionError:
+            raise
+        except Exception as error:
+            found.append(Finding(
+                "check-error", path, None,
+                f"the check failed on this file with {type(error).__name__}"))
+            return []
+
+    def each(base, pattern, work):
+        """Apply `work(item)` to every entry of a folder, each one guarded."""
+        for item in guarded(relative(private, base), lambda: listing(base, pattern)):
+            found.extend(guarded(relative(private, item), lambda item=item: work(item)))
+
+    articles, groups, entries = [], {}, {}
+
+    def article(item):
+        path = relative(private, item / "article.md")
+        if not (FOLDER.fullmatch(item.name) and not item.is_symlink()
+                and (item / "article.md").is_file()):
+            return
+        fields, duplicates = read_matter(item / "article.md")
+        articles.append((item.name, path, fields))
+        yield from check_duplicate_keys(path, duplicates)
+        yield from check_article_status(path, fields)
+        yield from check_published_fields(path, fields)
+        yield from check_topic_link(private, path, fields)
+        member = series_member(path, item.name, fields)
+        if member:
+            groups.setdefault(member[0], []).append(member[1])
+
+    def topic(item):
+        yield from check_duplicate_keys(relative(private, item), read_matter(item)[1])
+        yield from check_topic_fields(private, item)
+
+    def load_entries():
+        entries.update(published_entries(public))
+        return []
+
+    each(private / "articles", None, lambda item: check_article_folder(private, item))
+    each(private / "articles", None, article)
+    guarded("published", load_entries)
+    for folder, path, fields in articles:
+        found.extend(guarded(path, lambda: check_entry(entries, folder, path, fields)))
+    names = {folder for folder, _, fields in articles
+             if fields and fields.get("status") == "published"}
+    for entry in entries.values():
+        found.extend(guarded(relative(public, entry),
+                             lambda entry=entry: check_orphan(public, entry, names)))
+    found.extend(guarded("articles", lambda: series_findings(groups)))
+    each(private / "topics", "*.md", topic)
+    each(private / "guides", "**/*.md", lambda item: check_dead_paths(private, item))
+    for item in guarded("tracked-files", lambda: tracked_files(private)):
+        found.extend(guarded(relative(private, item),
+                             lambda item=item: check_secret(private, item, credential)))
     unique = {}
     for finding in found:
         unique.setdefault(finding.key, finding)
@@ -388,6 +452,11 @@ def read_baseline(private):
     return [line.strip() for line in baseline_lines(private) if is_key_line(line)]
 
 
+def unwritable(error):
+    return ValueError(f"the baseline could not be written: {BASELINE.as_posix()} was left "
+                      f"as it was ({error.strerror or type(error).__name__})")
+
+
 def write_baseline(private, findings):
     """Replace the key lines of the baseline; every comment and blank line stays in place.
 
@@ -410,13 +479,20 @@ def write_baseline(private, findings):
     if not path.exists():
         lines = BASELINE_HEADER.splitlines() + [""]
     lines += added
-    path.parent.mkdir(exist_ok=True)
-    handle, temporary = tempfile.mkstemp(dir=path.parent, prefix=".check-baseline-")
+    try:
+        path.parent.mkdir(exist_ok=True)
+        handle, temporary = tempfile.mkstemp(dir=path.parent, prefix=".check-baseline-")
+    except OSError as error:
+        raise unwritable(error) from None
     try:
         with os.fdopen(handle, "w", encoding="utf-8") as stream:
             stream.write("".join(f"{line}\n" for line in lines))
         os.chmod(temporary, path.stat().st_mode & 0o777 if path.exists() else 0o644)
         os.replace(temporary, path)
+    except OSError as error:
+        if os.path.exists(temporary):
+            os.unlink(temporary)
+        raise unwritable(error) from None
     except BaseException:
         if os.path.exists(temporary):
             os.unlink(temporary)
