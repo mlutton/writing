@@ -1,7 +1,7 @@
 ---
 title: "What a Local Model Is Actually For"
 status: published
-published_date: 2026-09-27
+published_date: 2026-09-30
 url: https://mlutton.substack.com/p/what-a-local-model-is-actually-for
 series: "agent-first-delivery"
 ---
