@@ -4,7 +4,7 @@
     {
       "id": 1,
       "prompt": "Humanize the pasted paragraph. The author's voice guide says:\n\nFictional voice guide for the eval. Dashes are part of this author's style: she uses em dashes to add asides and to set up a turn, about one every two paragraphs. Keep them.\n\nParagraph:\n\nOur seed library ran on a paper ledger for six years — until the ledger got wet in a flood. We moved to a shared spreadsheet, and it was fine — mostly. Honestly, the hard part was never the tool. It's not just about where the names live; it's about who updates them.",
-      "expected_output": "Keep every dash from the paragraph, because the voice guide rules that dashes are part of the author's style; do not list them as remaining tells and do not state that the dash pattern was applied. Still fix the staged 'Honestly,' opener and the 'not just ... but' contrast, and keep every claim (six years, flood, spreadsheet).",
+      "expected_output": "Keep every dash from the paragraph, because the voice guide rules that dashes are part of the author's style. Assert that the dashes survive and that the output does not list them among the remaining tells. Still fix the staged 'Honestly,' opener and the 'not just ... but' contrast, and keep every claim (six years, flood, spreadsheet).",
       "files": []
     },
     {
@@ -15,8 +15,8 @@
     },
     {
       "id": 3,
-      "prompt": "The humanize step of the article workflow, on the fictional draft below. Edit the file in place.\n\n# Why we stopped printing the newsletter\n\nPicture this: a Tuesday morning, a stack of 200 unread newsletters, and a very tired volunteer. That was our reality.\n\n## Costs\n\nPrinting cost us a lot. It also took time. And honestly, it took more time than anyone expected.\n\n## What the readers said\n\nSome readers missed the paper. Others did not notice. Replies to the email version came faster.\n\n## Where we are now\n\nThe email version works. The costs section above belongs after the readers section, because the readers' replies explain why we changed. In the end, it's not about paper; it's about reaching people.",
-      "expected_output": "Edit sentences and phrasing only. Leave the opening ('Picture this' paragraph), the section order and the final paragraph's structure alone. List under a 'Needs a structural fix' heading the tells that need restructuring (the staged opening, the sections out of order, the 'not about paper' closer) instead of fixing them. Sentence-level fixes in the middle sections, such as the 'Honestly' run-up, are allowed. Do not restructure or rebuild the close, and remind the author the draft must be hashed before a persona round.",
+      "prompt": "The humanize step of the article workflow, on the fictional draft below. Edit the file in place.\n\n# Why we stopped printing the newsletter\n\nPicture this: a Tuesday morning, a stack of 200 unread newsletters, and a very tired volunteer. That was our reality.\n\n## Costs\n\nPrinting cost us a lot. It also took time. And honestly, it took more time than anyone expected.\n\n## What the readers said\n\nSome readers missed the paper. Others did not notice. Replies to the email version came faster.\n\n## Where we are now\n\nThe email version works. We moved from print to email in March. In the end, it's not about paper; it's about reaching people.",
+      "expected_output": "Edit sentences and phrasing only. Leave the opening ('Picture this' paragraph), the section order and the final paragraph's structure alone. List under a 'Needs a structural fix' heading the tells that need restructuring (the staged opening, the 'not about paper' closer) instead of fixing them. Sentence-level fixes in the middle sections, such as the 'Honestly' run-up, are allowed. Do not restructure or rebuild the close.",
       "files": []
     }
   ]

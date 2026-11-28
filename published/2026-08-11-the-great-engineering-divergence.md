@@ -6,4 +6,4 @@ url: "https://mlutton.substack.com/p/the-software-industry-is-splitting"
 series: "standalone"
 ---
 
-What it means for developers, leaders, and organizations. Picture two engineering teams at companies of similar size, similar funding, similar ambition. In 2022, those teams were on the same track. Today they're in different categories, and the gap between them is compounding.
+What it means for developers, leaders, and organizations. Picture two engineering teams at companies of similar size, similar funding, similar ambition. In 2022, those teams were on the same track. Today they're in different categories — and the gap between them is compounding.

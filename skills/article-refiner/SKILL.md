@@ -1,6 +1,6 @@
 ---
 name: article-refiner
-description: Refines a rough or in-progress newsletter/article draft (software engineering, fintech, or general tech topics) into a polished, publish-ready version — sharpening structure, clarity, flow, the opening hook, and the closing, while preserving the author's voice and argument. Use this whenever the user asks to "refine," "polish," "tighten," "clean up," or "edit" an article, post, essay, or draft — whether they paste the text directly or point to a markdown file. Also trigger on requests like "make this flow better," "fix the opening," "this draft feels rough, can you improve it," or "give this a final pass before I publish." Produces actual rewritten prose (not just critique), and explicitly flags anything — missing numbers, unverified claims, vague attributions — that needs the author's input rather than inventing it. Do NOT use for suggesting images/visuals (that's visual-asset-proposal) or for checking how a draft lands with specific reader personas/audiences (that's draft-persona-fanout) — this skill is prose-only.
+description: Refines a rough or in-progress newsletter/article draft (software engineering, fintech, or general tech topics) into a polished, publish-ready version — sharpening structure, clarity, flow, the opening hook, and the closing, while preserving the author's voice and argument. Use this whenever the user asks to "refine," "polish," "tighten," "clean up," or "edit" an article, post, essay, or draft — whether they paste the text directly or point to a markdown file. Also trigger on requests like "make this flow better," "fix the opening," "this draft feels rough, can you improve it," or "give this a final pass before I publish." Produces actual rewritten prose (not just critique), and explicitly flags anything — missing numbers, unverified claims, vague attributions — that needs the author's input rather than inventing it. Do NOT use for suggesting images/visuals (that's visual-asset-proposal), for checking how a draft lands with specific reader personas/audiences (that's draft-persona-fanout), or for removing AI-writing tells (that's humanizer) — this skill is prose-only.
 ---
 
 # Article Refiner
@@ -211,7 +211,10 @@ draft didn't lean on any facts/figures I couldn't verify from the text."]
 
 ## Next steps
 
-Run `humanizer` on the refined draft (file mode), then the author reads it.
+Save the refined draft to the article file (only once the author accepts it;
+the runbook asks for the write), then run `humanizer` on that saved file
+(file mode). The humanizer must not run before the refined draft is saved.
+The author reads the result.
 After that, hash the draft (`scripts/writing article hash`) and run the
 persona round (`draft-persona-fanout`).
 ```

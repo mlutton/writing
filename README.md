@@ -1,6 +1,6 @@
 # Writing tooling
 
-This repository holds tooling for an author’s article workflow with coding agents. The workflow runs in this order: the author answers question rounds and the agent drafts (`interview-to-draft`); the draft is refined for structure, hook, flow and close (`article-refiner`); the humanizer removes AI-writing tells at sentence level (`humanizer`); the author reads the draft; the draft is hashed and goes through persona review rounds (`draft-persona-fanout`), hashed again whenever its text changes; visuals are proposed (`visual-asset-proposal`); the author publishes by hand and adds a published entry.
+This repository holds tooling for an author’s article workflow with coding agents. The workflow runs in this order: the author answers question rounds and the agent drafts (`interview-to-draft`); the draft is refined for structure, hook, flow and close (`article-refiner`); the humanizer removes AI-writing tells at sentence level (`humanizer`); the author reads the draft; the draft is hashed and goes through persona review rounds (`draft-persona-fanout`), hashed again whenever its text changes; visuals are proposed (`visual-asset-proposal`); the author runs the header and figure checks, publishes by hand and adds a published entry.
 
 Tooling and published entries are public. The private repo holds guides, personas, topics, drafts, and full article text. Keeping that material in a separate tree reduces the risk of including it when copying or sharing this repository.
 

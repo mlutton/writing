@@ -99,6 +99,6 @@ State the stages that follow, in this order:
 3. The author reads the draft.
 4. Hash the draft (`scripts/writing article hash`), then run the persona round with `draft-persona-fanout`. If the text changes after a round, hash it again before the next round.
 5. Visuals: `visual-asset-proposal`.
-6. The author publishes by hand, then runs `scripts/writing publish` to record the published entry.
+6. The author runs `scripts/writing header check` and, for an article with figures, `scripts/writing figure check`, publishes by hand, then runs `scripts/writing publish` to record the published entry.
 
 Done when the author has the handoff. End the skill here.

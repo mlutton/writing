@@ -16,5 +16,5 @@
    checks the exact preview.
 5. The author repeats `scripts/writing publish` with `--yes` after approving the
    wording. The command runs the guard and records the entry and private statuses.
-6. The author runs `scripts/guard --all` before committing the entry, resolves
-   any reported findings, and reruns the command.
+6. Run `scripts/guard --all` before committing the entry. If it reports
+   findings, fix them and run the guard again.
