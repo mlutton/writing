@@ -13,3 +13,5 @@ series: Field Notes
 ```
 
 The `series` field is optional.
+
+An entry's filename matches the name of the private article folder, whose date is the working date. `published_date` is the date the article went live, so the two can differ.
