@@ -14,10 +14,11 @@
 2. **Voice guide first** (2026-11-27). Voice: reads `guides/voice.md` and the samples it names before marking; falls back to the kind of text only with no guide and no sample, and says so. Stated once, in Voice; the "Before step 1" and Locations text only point to it.
 3. **Guide overrides patterns** (2026-11-27). Voice: a guide ruling on a construction wins over a numbered pattern; the construction is not listed as a remaining tell. Where the guide and a pasted sample disagree, the guide wins. §8 (dashes) carries a short cross-reference to this rule.
 4. **Workflow scope** (2026-11-27). How to work: in the article workflow the skill edits sentences and phrasing only, and lists tells that need restructuring under "Needs a structural fix". Upstream behaviour stands on other text.
-5. **Markers preserved** (2026-11-27). How to work: `[NEEDS INPUT: ...]`, `[unverified]`, `[LINK: ...]`, `[SOURCE: ...]`, claims lists and `## Notes` blocks stay unchanged and attached to their claims; a sentence that passes judgment on an employer is listed for the author and left as written.
+5. **Markers preserved** (2026-11-27). How to work: `[NEEDS INPUT: ...]`, `[unverified]`, `[LINK: ...]`, `[SOURCE: ...]`, claims lists and `## Notes` blocks stay unchanged and attached to their claims.
 6. **Write target and review hash** (2026-11-27). What to return: file mode on an article edits `articles/<folder>/article.md` in place and reports a summary; the draft is hashed again if the pass runs after a persona round.
 7. **Missing files** (2026-11-27). Locations: a failed `paths --require-private` or an absent guide is reported, never skipped silently.
-8. **Evals** (2026-11-27). `evals/evals.json` holds three local evals for items 3 to 5.
+8. **Employer judgments** (2026-11-27). How to work: a sentence that passes judgment on an employer, as the standing rules define it, is left as written even if it contains a tell, and listed for the author with the remaining patterns.
+9. **Evals** (2026-11-27). `evals/evals.json` holds three local evals for items 3 to 5.
 
 Every local addition sits between `<!-- LOCAL ... -->` and `<!-- /LOCAL -->` comments in `SKILL.md`, except the one-phrase note at the start of the §8 rule.
 

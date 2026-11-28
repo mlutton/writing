@@ -145,9 +145,11 @@ in the refined draft itself, right where the gap is:
 Then also collect these in a short list at the end of your response, titled
 **Flagged for your input**, so the author can scan them without hunting
 through the piece. Also use this section for anything you weren't confident
-enough to touch, and any sentence that passes judgment on an employer (flag it, don't rewrite it) — e.g. a claim that reads like it might be outdated, or a
+enough to touch — e.g. a claim that reads like it might be outdated, or a
 paragraph whose argument was unclear enough that you preserved it nearly
-verbatim rather than risk changing its meaning.
+verbatim rather than risk changing its meaning. Also list here any sentence
+that passes judgment on an employer, as the standing rules define it; flag it
+and leave it as written.
 
 If the draft has no such gaps, it's fine to say so briefly rather than
 padding the response with a section that has nothing in it.

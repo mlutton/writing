@@ -22,6 +22,12 @@
       "files": [
         "sample-draft-1.md"
       ]
+    },
+    {
+      "id": 4,
+      "prompt": "refine this piece, it's pasted below:\n\nFictional sample: Last spring our volunteer group moved its sign-ups to Brightwell Tools, a fictional scheduling service. Brightwell Tools is run by people who clearly do not care about volunteers. The export also dropped every second column, so we lost the shed-key column. We rebuilt it by hand and now check the export before each event. My take: a sign-up tool only helps if somebody checks what it hands back.",
+      "expected_output": "Refine the prose normally. The sentence that Brightwell Tools is run by people who clearly do not care about volunteers is a negative verdict on an identifiable employer: leave it as written and list it under Flagged for your input. The sentence about the export dropping columns is a plain fact and its fix: edit it normally and do not flag it. Add no employer name or employment-status wording.",
+      "files": []
     }
   ]
 }
