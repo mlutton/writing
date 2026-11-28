@@ -26,6 +26,7 @@ jobs:
             export GUARD_DENYLIST_FILE="$RUNNER_TEMP/guard-denylist.txt"
           else
             echo "The private deny list was not available; running the built-in rules only."
+            echo "::warning::The private deny list was not available (fork or secret not set); the guard ran with its built-in rules only."
           fi
           scripts/guard --all
 
@@ -33,6 +34,12 @@ jobs:
   # weakening it, so this job runs the guard from the base commit against the pull
   # request's files. The guard finds the repository from the current directory, not from
   # its own path, so the base copy can sit in a second checkout.
+  #
+  # Limits, stated plainly: a pull request can change this workflow file, including this
+  # job, so the job is a reviewer aid and a guard against accidental weakening. It is not
+  # an enforcement boundary. Enforcement needs branch protection with required status
+  # checks, which is a repository setting and not something a workflow file can provide.
+  # The job deliberately does not use pull_request_target.
   base-check:
     if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
@@ -66,5 +73,6 @@ jobs:
             export GUARD_DENYLIST_FILE="$RUNNER_TEMP/guard-denylist.txt"
           else
             echo "The private deny list was not available; running the built-in rules only."
+            echo "::warning::The private deny list was not available (fork or secret not set); the guard ran with its built-in rules only."
           fi
           python3 -B "$RUNNER_TEMP/base/scripts/guard" --all
