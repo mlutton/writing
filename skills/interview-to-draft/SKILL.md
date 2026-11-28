@@ -80,9 +80,11 @@ Record a source for every figure and factual claim under `## Sources` in `notes.
 Mark each unsourced item `[unverified]` in the draft and list it under
 `## Open questions`. List every employer mention under `## Flagged for the author`.
 Write neutrally about any employer, in your own wording. Where the author's
-answer passes judgment on an employer, do not put that judgment into the draft
-prose in your own words; list the author's point under `## Flagged for the author`
-so the author can write it.
+answer passes judgment on an employer, as the standing rules define it, do not
+write that judgment into the draft, in your own words or the author's; list the
+author's own sentence under `## Flagged for the author` so the author can place
+it. This holds even when the author asks for it to be said: what is said about
+an employer is the author's to write.
 
 Done when every figure has a Sources entry or an `[unverified]` mark.
 

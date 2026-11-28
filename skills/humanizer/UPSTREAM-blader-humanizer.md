@@ -17,7 +17,7 @@
 5. **Markers preserved** (2026-11-27). How to work: `[NEEDS INPUT: ...]`, `[unverified]`, `[LINK: ...]`, `[SOURCE: ...]`, claims lists and `## Notes` blocks stay unchanged and attached to their claims.
 6. **Write target and review hash** (2026-11-27). What to return: file mode on an article edits `articles/<folder>/article.md` in place and reports a summary; the draft is hashed again if the pass runs after a persona round.
 7. **Missing files** (2026-11-27). Locations: a failed `paths --require-private` or an absent guide is reported, never skipped silently.
-8. **Employer judgments** (2026-11-27). How to work: a sentence that passes judgment on an employer, as the standing rules define it, is left as written even if it contains a tell, and listed for the author with the remaining patterns.
+8. **Employer judgments** (2026-11-27). How to work: a sentence that passes judgment on an employer, as the standing rules define it, is left as written even if it contains a tell, and listed for the author under its own heading, "Employer judgments", after the remaining patterns, in every mode.
 9. **Evals** (2026-11-27). `evals/evals.json` holds three local evals for items 3 to 5.
 
 Every local addition sits between `<!-- LOCAL ... -->` and `<!-- /LOCAL -->` comments in `SKILL.md`, except the one-phrase note at the start of the §8 rule.
