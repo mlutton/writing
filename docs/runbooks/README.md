@@ -6,4 +6,5 @@
 - [Make a header](make-a-header.md)
 - [Make a figure](make-a-figure.md)
 - [Publish](publish.md)
+- [Check the records](check-the-records.md)
 - Seeding legacy content: done on 2026-11-18; no runbook was written for it
