@@ -48,8 +48,21 @@ def nul_records(data):
     return data.rstrip(b"\0").split(b"\0") if data else []
 
 
+def deny_terms(denylist):
+    for line in denylist.read_text(encoding="utf-8").splitlines():
+        term = line.strip()
+        if term and not term.startswith("#"):
+            yield term
+
+
 def deny_patterns(root):
     terms = list(BUILTIN_DENY_TERMS)
+    # CI has no private repo; it writes the deny list to a file and names it here. A
+    # named file that cannot be read is an error (exit 2), never a silent fallback.
+    override = os.environ.get("GUARD_DENYLIST_FILE")
+    if override:
+        terms.extend(deny_terms(Path(override)))
+        return compile_terms(terms)
     location = os.environ.get("WRITING_PRIVATE")
     if location is None:
         settings = root / "settings.local.toml"
@@ -63,12 +76,13 @@ def deny_patterns(root):
             raise FileNotFoundError
         private_root = root / Path(location).expanduser()
         denylist = private_root / "settings/guard-denylist.txt"
-        for line in denylist.read_text(encoding="utf-8").splitlines():
-            term = line.strip()
-            if term and not term.startswith("#"):
-                terms.append(term)
+        terms.extend(deny_terms(denylist))
     except FileNotFoundError:
         print("guard: private deny list unavailable; using built-in rules only", file=sys.stderr)
+    return compile_terms(terms)
+
+
+def compile_terms(terms):
     return [
         re.compile(term[3:] if term.startswith("re:") else rf"(?<!\w){re.escape(term)}(?!\w)", re.I)
         for term in terms
