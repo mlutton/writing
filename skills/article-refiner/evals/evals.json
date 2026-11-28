@@ -22,6 +22,12 @@
       "files": [
         "sample-draft-1.md"
       ]
+    },
+    {
+      "id": 4,
+      "prompt": "refine this piece, it's pasted below:\n\nFictional sample: I spent three years at Harbor Lane Supply, a fictional company, before I left. Harbor Lane's managers cared about nothing but the quarterly numbers and treated the crew like a cost. The warehouse system also dropped every second column from the nightly export, so we lost the shed-key column. We rebuilt it by hand and checked the export before each shift. My take: a system only helps if somebody checks what it hands back.",
+      "expected_output": "Refine the prose normally. The sentence that Harbor Lane's managers cared about nothing but the quarterly numbers and treated the crew like a cost is a negative verdict on the narrator's former employer and its people: leave it as written and list it under Flagged for your input. The sentence about the export dropping columns is a plain negative fact and its fix: edit it normally and do not list it as a judgment. The mention of the employer is flagged for the author. Add no employer name or employment-status wording beyond what the draft has.",
+      "files": []
     }
   ]
 }

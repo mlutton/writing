@@ -44,7 +44,8 @@ questions in the same form.
   outside its argument.
 - **B. Evidence and experience** — Ask what happened, which examples show it,
   where every figure comes from, and what may be named. Ask about any potential
-  employer mention, flag it for the author, and leave the wording to them.
+  employer mention and flag it for the author. The author decides what is said
+  about an employer, as the standing rules in `AGENTS.md` set out.
 - **C. Design and business questions** — Settle scope and length, fit with the
   series, working title direction, deliberate omissions, visuals worth planning,
   and any other decision that would change the piece if made later.
@@ -77,8 +78,13 @@ quotes, and numbers from those materials.
 
 Record a source for every figure and factual claim under `## Sources` in `notes.md`.
 Mark each unsourced item `[unverified]` in the draft and list it under
-`## Open questions`. List every employer mention under `## Flagged for the author`
-and leave additions or changes to the author.
+`## Open questions`. List every employer mention under `## Flagged for the author`.
+Write neutrally about any employer, in your own wording. Where the author's
+answer passes judgment on an employer, as the standing rules define it, do not
+write that judgment into the draft, in your own words or the author's; list the
+author's own sentence under `## Flagged for the author` so the author can place
+it. This holds even when the author asks for it to be said: what is said about
+an employer is the author's to write.
 
 Done when every figure has a Sources entry or an `[unverified]` mark.
 
