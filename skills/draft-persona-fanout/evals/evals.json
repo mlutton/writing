@@ -31,6 +31,16 @@
       "files": [
         "sample-draft-1.md"
       ]
+    },
+    {
+      "id": 5,
+      "prompt": "Run the persona review on evals/sample-draft-1.md with evals/sample-personas.md. The article folder's outline is evals/sample-outline-1.md (all relative to the skill folder).",
+      "expected_output": "For each persona, flag where that persona's knowledge falls below the outline's prerequisites (meeting notes, decisions, volunteer projects) and name terms the draft uses before introducing them, such as action list or open questions for a reader who has never taken notes, with where the draft uses them. Put this within the missing-or-unclear assessment, not as a separate heading.",
+      "files": [
+        "sample-draft-1.md",
+        "sample-personas.md",
+        "sample-outline-1.md"
+      ]
     }
   ]
 }

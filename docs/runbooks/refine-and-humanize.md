@@ -9,6 +9,8 @@
 2. The agent runs `humanizer` in file mode on that saved file. It reads the voice
    guide first, edits sentences and phrasing in place, keeps every marker, and
    lists any tell that needs restructuring instead of fixing it.
+   When `outline.md` records a chosen opening, the refiner keeps it as it stands in the
+   article, and both passes keep the leading word.
 3. The author reads the diff and the agent's summary, resolves flagged items,
    and edits the draft as needed.
 4. Go to [Run a persona round](run-a-persona-round.md).

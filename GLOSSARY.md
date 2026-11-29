@@ -34,9 +34,39 @@ _Avoid_: literature review, background notes
 
 ### Outline
 
-The accepted section list for an article, saved as `outline.md` in the article folder. Each section gives its claim and the evidence it rests on.
+The accepted section list for an article, saved as `outline.md` in the article folder. It opens with the [leading word](#leading-word) and the reader's prerequisites. Each section gives its claim, the evidence it rests on, and the concepts it relies on and introduces (see [Grounding](#grounding)). It records the chosen [candidate opening](#candidate-opening).
 
 _Avoid_: structure, skeleton
+
+### Fragment
+
+A line worth keeping from the interview, such as a sharp sentence, vignette, analogy, half-thought or quote, kept in `fragments.md` and marked by origin: the author's own words, or wording the agent proposed that the author reacted to. Raw material, not evidence.
+
+_Avoid_: quote bank, snippet
+
+### Leading word
+
+The one word or short phrase that names a piece's idea, a compact metaphor or coined term the piece hangs on. "None" is a valid answer.
+
+_Avoid_: keyword, tagline
+
+### Grounding
+
+Every concept a section relies on is either a prerequisite (something the reader already knows walking in) or introduced by an earlier section.
+
+_Avoid_: context, background
+
+### Candidate opening
+
+A real opening paragraph in the author's voice, offered with the outline, in one message, before drafting, with its angle and what it grounds. The author picks one or composes a hybrid.
+
+_Avoid_: hook option, lede variant
+
+### Voice fragment
+
+A fragment of the author's own speech nominated by an agent, then confirmed by the author (or by a session on the author's word), as a phrasing sample in the spoken register. Kept in the private repo's `guides/voice-fragments.md`, apart from the [Voice guide](#voice-guide).
+
+_Avoid_: voice sample, quote
 
 ### Persona
 
