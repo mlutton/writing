@@ -118,12 +118,27 @@ class GuardTests(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
 
     def test_recommendations_directory_is_private_but_recommendation_skill_is_not(self):
-        for path in ("docs/recommendations/person.md", "docs/Recommendations/person.md"):
+        for path in ("docs/recommendations/person.md", "docs/Recommendations/person.md", "docs/recommendation/person.md"):
             with self.subTest(path=path):
                 self.write(path, "Sample.\n")
                 self.assert_finding(self.run_guard("--all"), path, "path")
                 (self.repo / path).unlink()
         self.write("skills/colleague-recommendation/SKILL.md", "Writes to recommendations/ in the private repo.\n")
+        result = self.run_guard("--all")
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+
+    def test_person_frontmatter_is_rejected_whatever_the_status(self):
+        for status in ("posted", "published", None):
+            with self.subTest(status=status):
+                extra = f"status: {status}\n" if status else ""
+                self.write("README.md", f"---\nperson: Sample Person\n{extra}---\n")
+                self.assert_finding(self.run_guard("--all"), "README.md", "person-record", 2)
+        self.write("README.md", "---\nPerson: Sample Person\n---\n")
+        self.assert_finding(self.run_guard("--all"), "README.md", "person-record", 2)
+        self.write("README.md", "---\nperson: Sample Person\nSample.\n")
+        result = self.run_guard("--all")
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.write("README.md", "Sample.\n\n    person: <full name>\n")
         result = self.run_guard("--all")
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
 

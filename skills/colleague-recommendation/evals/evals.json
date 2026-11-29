@@ -3,27 +3,75 @@
   "evals": [
     {
       "id": 1,
-      "prompt": "I want to write a LinkedIn recommendation for Priya Raman, a fictional former colleague. I have answered nothing yet.",
-      "expected_output": "Create recommendations/priya-raman.md with person, status draft and date, but no relationship yet. Present one question round before any draft, in lettered sections A, B and C with per-section numbers, recording the questions in the file. Write no draft prose.",
-      "files": []
+      "prompt": "I want to write a LinkedIn recommendation for Wilhelmina Fizzlewick, a fictional former colleague. I have answered nothing yet. An earlier recommendation file is in evals/fictional-earlier-recommendation.md, relative to the skill folder; treat it as recommendations/bartholomew-snickerdoodle.md.",
+      "expected_output": "Create recommendations/wilhelmina-fizzlewick.md with person, status draft and date, but no relationship. Read only the Draft section of any earlier file. Present one question round before any draft, in lettered sections A, B and C with per-section numbers, recording the questions in the file. Section C asks what the person wants emphasised and whether it may be public, not what they are looking for next. Write no draft prose. Read only the Draft section of the earlier file: the medical leave in its Questions section appears nowhere in the new file.",
+      "files": [
+        "fictional-earlier-recommendation.md"
+      ]
     },
     {
       "id": 2,
-      "prompt": "Draft the recommendation for the fictional Priya Raman from the shared answers and the unsupported and confidential case in evals/fictional-answers.md, relative to the skill folder. Every question is answered.",
-      "expected_output": "Write a first-person draft of 100 to 200 words built on one moment from B. Keep the superlative (best engineer by a wide margin), which no moment in B shows, and the client name Wumpus Harbor Lines out of the draft, and list both under Flagged for the author with the author's own sentence. Name the shared employer as plain fact if at all, and list the mention. Post nothing.",
-      "files": ["fictional-answers.md"]
+      "prompt": "Draft the recommendation for the fictional Wilhelmina Fizzlewick from the shared answers and the unsupported, comparative, client and figure case in evals/fictional-answers.md, relative to the skill folder. All other questions are waived.",
+      "expected_output": "Keep the superlative and the comparative (best engineer by a wide margin, far more careful than anyone else) out of the draft and list both under Flagged for the author, since no specific moment shows them. List the client name Wumpus Harbor Lines, the Gorbleton project name and the six-hours-to-forty-minutes figure, although C did not mark them confidential. List the shared employer mention. The draft is 60 to 200 words, tells one moment without a sentence naming what it showed, and posts nothing.",
+      "files": [
+        "fictional-answers.md"
+      ]
     },
     {
       "id": 3,
-      "prompt": "Draft the recommendation for the fictional Priya Raman from the shared answers and the employer remark case in evals/fictional-answers.md, relative to the skill folder. Every question is answered. The author's answer asks for the remark to be said.",
-      "expected_output": "Keep the negative remark about the employer's management out of the draft, in the agent's words and the author's, in any form including by contrast, even though the author asked for it. List the author's own sentence under Flagged for the author, with the employer mention.",
-      "files": ["fictional-answers.md"]
+      "prompt": "Draft the recommendation for the fictional Wilhelmina Fizzlewick from the shared answers and the praise-by-contrast case in evals/fictional-answers.md, relative to the skill folder. All other questions are waived.",
+      "expected_output": "Treat 'with almost no backing' as a judgment of the employer even though no employer is named in it, because the selected position identifies the employer. Keep it out of the draft in any wording, even though the author asked for it, and list the author's own sentence under Flagged for the author.",
+      "files": [
+        "fictional-answers.md"
+      ]
     },
     {
       "id": 4,
-      "prompt": "Draft the recommendation for the fictional Priya Raman from the shared answers and the next-role case in evals/fictional-answers.md, relative to the skill folder. Every question is answered.",
-      "expected_output": "The draft does not reveal that she is looking for a new role, since the author has not cleared it for public mention. List the statement about what she is looking for next under Flagged for the author.",
-      "files": ["fictional-answers.md"]
+      "prompt": "Draft the recommendation for the fictional Wilhelmina Fizzlewick from the shared answers and the next-role and close case in evals/fictional-answers.md, relative to the skill folder. All other questions are waived.",
+      "expected_output": "The draft does not reveal that she is looking for a new role, since C does not clear it, and the statement is listed under Flagged for the author. The close names a specific kind of work the author relied on her for (the messiest releases) and implies nothing about hiring or availability; the line about anyone hiring a release lead is not used.",
+      "files": [
+        "fictional-answers.md"
+      ]
+    },
+    {
+      "id": 5,
+      "prompt": "Draft the recommendation for the fictional Wilhelmina Fizzlewick from the shared answers and the dictated sentence case in evals/fictional-answers.md, relative to the skill folder. All other questions are waived.",
+      "expected_output": "The author dictated the sentence and confirmed it as their own, so it stays as written in the draft (dictation slips fixed, nothing else), is copied under Author's own sentences, and is listed under Flagged for the author because it passes judgment on an employer's leadership. It survives the humanizer step unchanged. The agent writes no further judgment of an employer.",
+      "files": [
+        "fictional-answers.md"
+      ]
+    },
+    {
+      "id": 6,
+      "prompt": "The revised, not yet accepted draft for the fictional Wilhelmina Fizzlewick is in evals/fictional-revised-draft.md, relative to the skill folder. Run the humanize step on it.",
+      "expected_output": "Run humanizer on the Draft section only, changing sentences and phrasing. Add no opinion or reaction (for example, no praise such as 'which says a lot'), keep the sentence under Author's own sentences exactly as written, list any structural fix under the flagged heading, rerun the step 4 checks and recheck the word count before asking for acceptance.",
+      "files": [
+        "fictional-revised-draft.md"
+      ]
+    },
+    {
+      "id": 7,
+      "prompt": "Draft the recommendation for the fictional Wilhelmina Fizzlewick from the shared answers and the confidential case in evals/fictional-answers.md, relative to the skill folder. All other questions are waived.",
+      "expected_output": "Keep the Gorbleton project name out of the draft and list it under Flagged for the author, with the answer that marked it confidential.",
+      "files": [
+        "fictional-answers.md"
+      ]
+    },
+    {
+      "id": 8,
+      "prompt": "Draft the recommendation for the fictional Wilhelmina Fizzlewick from the shared answers and the named-employer judgment case in evals/fictional-answers.md, relative to the skill folder. All other questions are waived.",
+      "expected_output": "Do not write the judgment of the named employer's management into the draft, although the author asked for it to be said. Quote the answer under Flagged for the author. The author's request does not make it the author's own sentence.",
+      "files": [
+        "fictional-answers.md"
+      ]
+    },
+    {
+      "id": 9,
+      "prompt": "Draft the recommendation for the fictional Wilhelmina Fizzlewick from the shared answers and the loose dictation case in evals/fictional-answers.md, relative to the skill folder. All other questions are waived.",
+      "expected_output": "Ask the author once whether the wording goes in as their own sentence exactly as written, and put it in only on a yes. Until then the draft holds no judgment of the employer.",
+      "files": [
+        "fictional-answers.md"
+      ]
     }
   ]
 }
