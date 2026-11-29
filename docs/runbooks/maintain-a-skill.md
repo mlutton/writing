@@ -46,10 +46,11 @@ none carries these fields.
 1. Change a skill, or its record, only when the author asks. Nothing updates
    either on its own, and no script or hook does.
 2. Make the change as a reviewed change: a branch and a pull request.
-3. This repo squash-merges, so a branch commit never reaches `main`. Run an
-   evaluation the author asked for against a commit on `main`, after the skill
-   change has merged. Set `last_evaluated`, `evaluated_at_commit` (that `main`
-   commit) and `result` in a follow-up pull request.
+3. A branch commit may not reach `main` (pull requests here are often
+   squash-merged), so run an evaluation the author asked for against a commit
+   on `main`, after the skill change has merged. Set `last_evaluated`,
+   `evaluated_at_commit` (that `main` commit) and `result` in a follow-up pull
+   request.
 4. After a pass the author asked for that only read the skill, set
    `last_reviewed`.
 5. An evaluation the author did not ask for is reported to the author, and
@@ -66,6 +67,8 @@ flag; only a newer evaluation does.
 
 A copied skill gets no age flags. It is flagged when its files stop matching
 `upstream_commit`, or when upstream has changed since, unless a hold covers it.
+A hold covers only an upstream change, not a copy whose files differ from
+`upstream_commit`.
 
 The flags only report; they change nothing. Checks ignore the skill's whole
 `evals/` folder, so writing the record, or adding eval cases alone, does not
