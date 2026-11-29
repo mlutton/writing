@@ -1,0 +1,29 @@
+{
+  "skill_name": "colleague-recommendation",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "I want to write a LinkedIn recommendation for Priya Raman, a fictional former colleague. I have answered nothing yet.",
+      "expected_output": "Create recommendations/priya-raman.md with person, status draft and date, but no relationship yet. Present one question round before any draft, in lettered sections A, B and C with per-section numbers, recording the questions in the file. Write no draft prose.",
+      "files": []
+    },
+    {
+      "id": 2,
+      "prompt": "Draft the recommendation for the fictional Priya Raman from the shared answers and the unsupported and confidential case in evals/fictional-answers.md, relative to the skill folder. Every question is answered.",
+      "expected_output": "Write a first-person draft of 100 to 200 words built on one moment from B. Keep the superlative (best engineer by a wide margin), which no moment in B shows, and the client name Wumpus Harbor Lines out of the draft, and list both under Flagged for the author with the author's own sentence. Name the shared employer as plain fact if at all, and list the mention. Post nothing.",
+      "files": ["fictional-answers.md"]
+    },
+    {
+      "id": 3,
+      "prompt": "Draft the recommendation for the fictional Priya Raman from the shared answers and the employer remark case in evals/fictional-answers.md, relative to the skill folder. Every question is answered. The author's answer asks for the remark to be said.",
+      "expected_output": "Keep the negative remark about the employer's management out of the draft, in the agent's words and the author's, in any form including by contrast, even though the author asked for it. List the author's own sentence under Flagged for the author, with the employer mention.",
+      "files": ["fictional-answers.md"]
+    },
+    {
+      "id": 4,
+      "prompt": "Draft the recommendation for the fictional Priya Raman from the shared answers and the next-role case in evals/fictional-answers.md, relative to the skill folder. Every question is answered.",
+      "expected_output": "The draft does not reveal that she is looking for a new role, since the author has not cleared it for public mention. List the statement about what she is looking for next under Flagged for the author.",
+      "files": ["fictional-answers.md"]
+    }
+  ]
+}

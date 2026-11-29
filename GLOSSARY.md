@@ -98,6 +98,12 @@ The sentence-level pass that removes AI-writing tells. It runs after refining an
 
 _Avoid_: AI detector, rewrite
 
+### Recommendation
+
+A short LinkedIn endorsement of one former colleague, written in the author's voice from a question round and kept in the private repo's `recommendations/` folder. The author posts it themselves. It is not an article and sits outside the article workflow.
+
+_Avoid_: testimonial, reference letter
+
 ### Series
 
 A named set of articles that share a `series` value in their frontmatter. The repo holds no series plan. `standalone` marks an article outside any series.

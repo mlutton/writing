@@ -87,7 +87,7 @@ class GuardTests(unittest.TestCase):
                 self.assertNotIn(value, result.stdout)
 
     def test_unpublished_frontmatter_statuses(self):
-        for value in ("draft", "drafting", "proposed", "queued", "ready"):
+        for value in ("draft", "drafting", "proposed", "queued", "ready", "posted"):
             with self.subTest(value=value):
                 self.write("README.md", "---\n" + f"status: '{value}' # note\n---\n")
                 self.assert_finding(self.run_guard("--all"), "README.md", "draft-status", 2)
@@ -114,6 +114,16 @@ class GuardTests(unittest.TestCase):
         self.assert_finding(self.run_guard("--all"), "docs/research/report.md", "path")
         (self.repo / "docs/research/report.md").unlink()
         self.write("skills/article-research/SKILL.md", "Writes to research/ in the private repo.\n")
+        result = self.run_guard("--all")
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+
+    def test_recommendations_directory_is_private_but_recommendation_skill_is_not(self):
+        for path in ("docs/recommendations/person.md", "docs/Recommendations/person.md"):
+            with self.subTest(path=path):
+                self.write(path, "Sample.\n")
+                self.assert_finding(self.run_guard("--all"), path, "path")
+                (self.repo / path).unlink()
+        self.write("skills/colleague-recommendation/SKILL.md", "Writes to recommendations/ in the private repo.\n")
         result = self.run_guard("--all")
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
 
