@@ -11,8 +11,8 @@
 4. The agent uses `interview-to-draft` to record and present question rounds.
    The author answers by number or waives individual questions. The agent
    records the answers and resolves the remaining design and business questions.
-5. Optional dig: once round one settles the claim, the agent runs `article-research`
-   (dig) for evidence, the strongest counterargument, and sources for unsourced items.
+5. Optional dig: once round one settles the claim, the agent offers a dig and runs
+   `article-research` (dig) when the author agrees, for evidence, the strongest counterargument, and sources for unsourced items.
    Findings not confirmed in a primary source stay `[unverified]`.
 6. The agent proposes a working title and outline through `interview-to-draft`, with
    each section's claim and the evidence under it. The author accepts the outline, and

@@ -28,7 +28,7 @@ _Avoid_: intake, interrogation
 
 ### Research report
 
-A dated record of one web research pass, a scan or a dig, kept in the private repo's `research/` folder and linked from the topic note. Each finding carries its source and an `[unverified]` mark where no primary source confirms it.
+A dated record of one web research pass, a scan (what has been published on a topic) or a dig (evidence for and against a settled claim), kept in the private repo's `research/` folder and linked from the topic note. Each finding carries its source and an `[unverified]` mark where no primary source confirms it.
 
 _Avoid_: literature review, background notes
 

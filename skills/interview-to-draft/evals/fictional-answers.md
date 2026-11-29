@@ -10,15 +10,7 @@
 - **C1** Keep it short and standalone. Use a plain working title and skip the
   visual plan this time.
 
-The fictional author approved this working title and five-line outline.
-
-**Give shared tools a place to return to**
-
-1. Open with cleanup after the workshop session.
-2. Show where volunteers found the shared tools.
-3. Explain why the volunteers labeled shelves by task.
-4. Describe one label a volunteer could make.
-5. Close with one check for the next session.
+The fictional author accepted the outline saved in `fictional-outline.md`.
 
 ## Additional answer for the unsourced figure case
 
