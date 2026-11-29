@@ -102,7 +102,8 @@ use judgment about where the draft is actually weak.
    landscape..."). If the draft's real opening idea is buried in paragraph
    three, it's fine to move it up. Choose the approach deliberately rather
    than defaulting to whatever comes first — see "Hook and subtitle
-   options" below.
+   options" below. (When `outline.md` records a chosen opening, see
+   "Hook and subtitle options": the opening stays where it is.)
 2. **Structure.** Does the piece build in a sensible order — does each
    section earn the next? Look for: a thesis that shows up too late, sections
    that could be merged or reordered, tangents that break the through-line,
@@ -171,6 +172,11 @@ gap, for the same reason a fabricated stat is: the author won't notice it's
 wrong until someone else does.
 
 ## Hook and subtitle options
+
+When the article folder's `outline.md` records a chosen opening, use it as the opening,
+keeping its angle and the leading word and tightening wording only. List it as the only
+option in your reply and generate no alternatives; subtitle options are unaffected.
+Otherwise:
 
 Every draft needs a deliberate opening, not a default one. Generate 2-3
 distinct hook options for the piece's first paragraph, each paired with a

@@ -105,7 +105,9 @@ For each persona, cover:
 - **What resonates** — the specific parts of the draft that work for this reader and why.
 - **What's missing or unclear from their POV** — gaps, unexplained jargon or over-explained basics, unanswered "so what does this mean for me" questions,
   places where the piece assumes context this reader doesn't have (or over-explains context
-  they already have).
+  they already have). The article folder's `outline.md`, when it exists, lists the
+  prerequisites the author assumed; check where this persona's knowledge falls below
+  them, and name each term the draft uses before introducing it, with where it appears.
 - **1-3 concrete suggested adjustments** — specific and actionable, not "make it more
   engaging." E.g. "add one sentence explaining the cost and risk in the example" rather than "consider the business angle more."
   Cap it at 3 — a longer list stops being prioritized and starts being a wish list.
