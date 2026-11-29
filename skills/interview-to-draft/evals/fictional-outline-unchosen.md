@@ -1,11 +1,12 @@
 # Fictional outline fixture without a chosen opening
 
-The fenced text represents `outline.md` after the author accepted the section list and before an opening is recorded.
+The fenced text represents `outline.md` as the agent saved it before sending the outline message: not yet accepted, with no opening recorded. The candidate openings below are the ones offered in that message.
 
 ```markdown
 # Give shared tools a place to return to
+Status: not yet accepted
 
-Leading word: homing
+Leading word: homing (origin: author)
 Reader already knows: shared workshop, open session, shelf
 
 1. Cleanup after the workshop session. Claim: the mess showed the problem. Evidence: A1, B1.
@@ -19,3 +20,8 @@ Reader already knows: shared workshop, open session, shelf
 5. One check for the next session. Claim: the same shelves show whether it held. Evidence: C1.
    Relies on: homing. Introduces: none.
 ```
+
+Candidate openings offered with it:
+
+- **Opening A.** Angle: a question to the reader. Grounds: shelf. "Where does the hammer live when nobody is using it?"
+- **Opening B.** Angle: the scene after the session. Grounds: shelf, homing (leading word). "After the open session, we found shared tools on three different shelves, none of them at home. Homing is the fix I tried."

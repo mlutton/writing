@@ -173,10 +173,13 @@ wrong until someone else does.
 
 ## Hook and subtitle options
 
-When the article folder's `outline.md` records a chosen opening, use it as the opening,
-keeping its angle and the leading word and tightening wording only. List it as the only
-option in your reply and generate no alternatives; subtitle options are unaffected.
-Otherwise:
+When the article folder's `outline.md` records a chosen opening, work on the opening as
+it stands in `article.md`; `outline.md` supplies only its angle and the leading word.
+Keep the angle, tighten wording only, and keep the leading word as the article uses it
+everywhere in the piece. List the opening as the only option in your reply
+and generate no alternatives; subtitle options are unaffected. If `article.md` departs
+from `outline.md` on the leading word or the opening's angle, list the difference for the
+author. Otherwise:
 
 Every draft needs a deliberate opening, not a default one. Generate 2-3
 distinct hook options for the piece's first paragraph, each paired with a

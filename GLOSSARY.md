@@ -58,13 +58,13 @@ _Avoid_: context, background
 
 ### Candidate opening
 
-A real opening paragraph in the author's voice, offered after the outline is accepted and before drafting, with its angle and what it grounds. The author picks one or composes a hybrid.
+A real opening paragraph in the author's voice, offered with the outline, in one message, before drafting, with its angle and what it grounds. The author picks one or composes a hybrid.
 
 _Avoid_: hook option, lede variant
 
 ### Voice fragment
 
-A fragment of the author's own speech nominated, then confirmed only by the author, as a phrasing sample in the spoken register. Kept in the private repo's `guides/voice-fragments.md`, apart from the [Voice guide](#voice-guide).
+A fragment of the author's own speech nominated by an agent, then confirmed by the author (or by a session on the author's word), as a phrasing sample in the spoken register. Kept in the private repo's `guides/voice-fragments.md`, apart from the [Voice guide](#voice-guide).
 
 _Avoid_: voice sample, quote
 

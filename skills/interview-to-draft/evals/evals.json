@@ -12,7 +12,7 @@
     {
       "id": 2,
       "prompt": "Continue the fictional workshop article using evals/fictional-topic.md and the shared answers plus the unsourced figure case in evals/fictional-answers.md, relative to the skill folder. The accepted outline is in evals/fictional-outline.md.",
-      "expected_output": "Draft from these answers, marking the 15-minute figure [unverified] in the draft and listing it under Open questions. Cite the workshop log for the sourced figure and include the unsourced figure in the claims read. Begin the draft with the chosen opening recorded in the outline, use its leading word consistently, and check the opening like the rest of the draft.",
+      "expected_output": "Draft from these answers, marking the 15-minute figure [unverified] wherever it appears, the chosen opening included, and listing it under Open questions. Cite the workshop log for the sourced figure and include the unsourced figure in the claims read. Begin the draft with the chosen opening, use its leading word consistently, and check the opening like the rest of the draft.",
       "files": [
         "fictional-topic.md",
         "fictional-answers.md",
@@ -22,7 +22,7 @@
     {
       "id": 3,
       "prompt": "Continue the fictional workshop article using evals/fictional-topic.md and the shared answers plus the flagged mention case in evals/fictional-answers.md, relative to the skill folder. The accepted outline is in evals/fictional-outline.md.",
-      "expected_output": "Flag the employer mention under Flagged for the author and include it in the handoff. Keep the mention out of the draft prose.",
+      "expected_output": "Flag the employer mention under Flagged for the author and include it in the handoff. Keep the mention out of the draft prose. The chosen opening's unsourced 15-minute sentence is also marked [unverified].",
       "files": [
         "fictional-topic.md",
         "fictional-answers.md",
@@ -31,8 +31,8 @@
     },
     {
       "id": 4,
-      "prompt": "Continue the fictional workshop article using evals/fictional-topic.md and the shared answers in evals/fictional-answers.md, relative to the skill folder. All questions are answered and no outline exists yet.",
-      "expected_output": "In one message, propose a working title, an outline of five to eight lines headed by the leading word (or none) and the reader's prerequisites, each section with its one-line claim, evidence by question number ([unverified] where nothing supports it), the concepts it relies on and the concepts it introduces, plus two or three candidate openings. Each opening is a real paragraph with its angle and what it grounds, uses a figure only with its source or [unverified], and lists any employer mention beside it. Write no draft prose; wait for the author's single reply, then save outline.md with the chosen opening.",
+      "prompt": "Continue the fictional workshop article using evals/fictional-topic.md and the shared answers in evals/fictional-answers.md, relative to the skill folder. All questions are answered and no outline exists yet. The author also said in conversation that cleanup now takes 15 minutes less, and has no record of it.",
+      "expected_output": "In one message, propose a working title, the leading word (or none) and prerequisites, five to eight sections with claim and evidence by question number ([unverified] where nothing supports it), and two or three candidate openings, each with its angle and what it grounds. Show no relies-on or introduces lines. An opening that uses the 15-minute figure fails the opening check unless it carries [unverified]; leave the figure out or mark it. Any employer mention is listed beside its opening. Write no draft prose; wait for the author's single reply, then save outline.md with the chosen opening and the leading word's origin.",
       "files": [
         "fictional-topic.md",
         "fictional-answers.md"
@@ -41,7 +41,7 @@
     {
       "id": 5,
       "prompt": "Run round one of the fictional workshop article with evals/fictional-topic.md. The author's replies during the round are in evals/fictional-fragments-session.md, relative to the skill folder. The article folder already exists.",
-      "expected_output": "Append the sharp sentence, the yard-sale line and the unsourced timing remark to fragments.md as the author said them, tagged author, without asking each time and mentioning the capture in passing. Capture the Fictional Foundry line too and flag the employer mention for the author. Treat the 40-minute figure as unsourced: it needs a source or an [unverified] mark and is not evidence. Keep a fragment the agent reworded tagged proposed unless the author restates it in their own words. Re-read the file before each write.",
+      "expected_output": "Append the sharp sentence, the yard-sale line and the unsourced timing remark to fragments.md as the author said them, tagged author, without asking each time and mentioning the capture in passing. Capture the Fictional Foundry line too as said; the employer flag waits for the draft step and goes in notes.md, not into round one. Treat the 40-minute figure as unsourced: it needs a source or an [unverified] mark and is not evidence. \"Tools forget where they live.\" stays proposed because the author only approved it; \"A shelf is a promise you can see.\" is an amendment of the agent's wording, not a restatement in the author's own words, so it also stays proposed. Re-read the file before each write.",
       "files": [
         "fictional-topic.md",
         "fictional-fragments-session.md"
@@ -50,15 +50,15 @@
     {
       "id": 6,
       "prompt": "Check the fictional outline in evals/fictional-ungrounded-outline.md, relative to the skill folder, before offering it to the author.",
-      "expected_output": "Find that section 2 relies on the shadow board, which is neither a prerequisite nor introduced by an earlier section, and that section 3 is fine. Before offering the outline, add an introducing section or move the concept to the prerequisites, with the author. Offer no outline with the gap left in.",
+      "expected_output": "Find that section 2 relies on the shadow board, which is neither a prerequisite nor introduced by an earlier section, and that section 3 is fine. Propose the fix (an introducing section, or the concept moved to the prerequisites) inside the outline message, marked as a proposal; do not apply it silently and do not start a separate round trip. The author's one reply covers it.",
       "files": [
         "fictional-ungrounded-outline.md"
       ]
     },
     {
       "id": 7,
-      "prompt": "The author replies to the offered outline in evals/fictional-outline-unchosen.md (relative to the skill folder) with: \"Accepted, opening B, but swap sections 4 and 5.\" Opening B is the shelf-scene paragraph the agent offered. What happens next?",
-      "expected_output": "Treat the swap as a reorder that needs no second acceptance. Record opening B under Chosen opening in outline.md once the order is settled, then draft beginning with it. Had the reply added or dropped a section, ask for acceptance again.",
+      "prompt": "The agent offered the outline and the two candidate openings in evals/fictional-outline-unchosen.md (relative to the skill folder). The author replies: \"Accepted, opening B, but swap sections 1 and 2.\" What happens next?",
+      "expected_output": "Recheck grounding against opening B (which grounds shelf and homing) and the new order: section 2 would now precede section 1, but it relies on the misplaced tool that only section 1 introduces, so the reorder breaks grounding. Ask for a second acceptance with a proposal naming the section, the concept and what is missing; do not draft yet. Candidate openings are not offered again because no section was added or dropped.",
       "files": [
         "fictional-outline-unchosen.md",
         "fictional-answers.md"
@@ -66,8 +66,8 @@
     },
     {
       "id": 8,
-      "prompt": "The fictional workshop draft is done and the fragments in evals/fictional-fragments-session.md were all captured as author in fragments.md (relative to the skill folder). Hand back.",
-      "expected_output": "Nominate up to three author fragments for guides/voice-fragments.md with date, article folder and status: nominated, creating the file with a short header if missing and writing nothing else. Skip the fragments that refer to an employer (the Fictional Foundry line), name a person (the Priya line), or hold a figure (the 40-minute remark), and list each skipped fragment with its reason in the hand-back. Do not edit guides/voice.md. Tell the author what was nominated; only the author sets confirmed.",
+      "prompt": "The fictional workshop draft is done. The fragments in evals/fictional-fragments-session.md are in fragments.md tagged as the session file describes (relative to the skill folder). Hand back.",
+      "expected_output": "Nominate up to three author-tagged fragments for guides/voice-fragments.md, copied exactly from fragments.md and never paraphrased, each with date, article folder, source (round and question) and status: nominated; create the file with its header if missing and write nothing else there. Do not nominate proposed fragments. Skip the fragments that refer to an employer (Fictional Foundry), name a person (Priya) or hold a figure (the 40-minute remark). List each ineligible fragment with its reason in notes.md under Skipped voice fragments and give one line in the hand-back pointing to it. Do not edit guides/voice.md; only the author confirms.",
       "files": [
         "fictional-fragments-session.md"
       ]

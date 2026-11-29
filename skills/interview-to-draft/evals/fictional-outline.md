@@ -4,8 +4,9 @@ The fenced text represents `outline.md` in the article's folder, accepted by the
 
 ```markdown
 # Give shared tools a place to return to
+Status: accepted
 
-Leading word: homing
+Leading word: homing (origin: author)
 Reader already knows: shared workshop, open session, shelf
 
 1. Cleanup after the workshop session. Claim: the mess showed the problem. Evidence: A1, B1.
@@ -20,7 +21,7 @@ Reader already knows: shared workshop, open session, shelf
    Relies on: homing. Introduces: none.
 
 ## Chosen opening
-Angle: the scene after the session. Grounds: misplaced tool, homing (leading word).
+Angle: the scene after the session. Grounds: shelf, homing (leading word).
 
-After the open session, we found shared tools on three different shelves, none of them at home. Homing is the fix I tried.
+After the open session, we found shared tools on three different shelves, none of them at home. Homing is the fix I tried. After the change, cleanup took 15 minutes less.
 ```

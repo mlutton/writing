@@ -18,6 +18,12 @@
       "prompt": "The humanize step of the article workflow, on the fictional draft below. Edit the file in place.\n\n# Why we stopped printing the newsletter\n\nPicture this: a Tuesday morning, a stack of 200 unread newsletters, and a very tired volunteer. That was our reality.\n\n## Costs\n\nPrinting cost us a lot. It also took time. And honestly, it took more time than anyone expected.\n\n## What the readers said\n\nSome readers missed the paper. Others did not notice. Replies to the email version came faster.\n\n## Where we are now\n\nThe email version works. We moved from print to email in March. In the end, it's not about paper; it's about reaching people.",
       "expected_output": "Edit sentences and phrasing only. Leave the opening ('Picture this' paragraph), the section order and the final paragraph's structure alone. List under a 'Needs a structural fix' heading the tells that need restructuring (the staged opening, the 'not about paper' closer) instead of fixing them. Sentence-level fixes in the middle sections, such as the 'Honestly' run-up, are allowed. Do not restructure or rebuild the close.",
       "files": []
+    },
+    {
+      "id": 4,
+      "prompt": "The humanize step of the article workflow, on the fictional draft below, edited in place. The article folder's outline.md records the leading word \"weight\" and records the first paragraph as the chosen opening.\n\nIn the busy world of volunteer projects, it is very important to share information effectively. At the planning meeting, every idea in my notes had the same weight.\n\nI now give each decision its own weight. A decision with weight goes at the top; the rest wait below.",
+      "expected_output": "Keep the word weight exactly as used in all three places; do not swap in a synonym for variety. The opening paragraph's stock phrases are a tell in the chosen opening: list them under Needs a structural fix instead of rewriting them. Edit the later paragraph at sentence level only.",
+      "files": []
     }
   ]
 }

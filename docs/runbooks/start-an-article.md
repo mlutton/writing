@@ -18,10 +18,10 @@
 6. The agent proposes a working title, an outline and two or three candidate openings in
    one message through `interview-to-draft`. The outline has the leading word, the
    reader's prerequisites, and for each section its claim, the evidence under it, and the
-   concepts it relies on and introduces. The author replies once ("accepted, opening B")
-   or composes a hybrid, and the agent saves `outline.md` with the chosen opening before
-   writing the first draft. A change that only reorders sections needs no second
-   acceptance; adding or dropping a section does.
+   concepts it relies on and introduces (shown only on request). The author replies once
+   ("accepted, opening B") or composes a hybrid, and the agent saves `outline.md` with the
+   chosen opening before writing the first draft. A reorder that still grounds needs no
+   second acceptance; one that breaks grounding, or adding or dropping a section, does.
 7. The agent delivers the draft, claims list, flagged mentions, open questions, and
    any voice fragments nominated and skipped (with reasons) through
    `interview-to-draft`. The author confirms a nominated voice fragment by changing its
