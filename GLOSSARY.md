@@ -26,6 +26,18 @@ A set of questions for the author to settle decisions about an article.
 
 _Avoid_: intake, interrogation
 
+### Research report
+
+A dated record of one web research pass, a scan or a dig, kept in the private repo's `research/` folder and linked from the topic note. Each finding carries its source and an `[unverified]` mark where no primary source confirms it.
+
+_Avoid_: literature review, background notes
+
+### Outline
+
+The accepted section list for an article, saved as `outline.md` in the article folder. Each section gives its claim and the evidence it rests on.
+
+_Avoid_: structure, skeleton
+
 ### Persona
 
 A fictional reviewer profile that provides a consistent reading perspective.
