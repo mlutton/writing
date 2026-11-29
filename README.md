@@ -1,11 +1,11 @@
 # Writing tooling
 
-This repository holds tooling for an author’s article workflow with coding agents. The workflow runs in this order: the author answers question rounds and the agent drafts (`interview-to-draft`); the draft is refined for structure, hook, flow and close (`article-refiner`); the humanizer removes AI-writing tells at sentence level (`humanizer`); the author reads the draft; the draft is hashed and goes through persona review rounds (`draft-persona-fanout`), hashed again whenever its text changes; visuals are proposed (`visual-asset-proposal`); the author runs the header and figure checks, publishes by hand and adds a published entry.
+This repository holds tooling for an author’s article workflow with coding agents. The workflow runs in this order: web research scans what is published and digs for evidence (`article-research`); the author answers question rounds and the agent drafts (`interview-to-draft`); the draft is refined for structure, hook, flow and close (`article-refiner`); the humanizer removes AI-writing tells at sentence level (`humanizer`); the author reads the draft; the draft is hashed and goes through persona review rounds (`draft-persona-fanout`), hashed again whenever its text changes; visuals are proposed (`visual-asset-proposal`); the author runs the header and figure checks, publishes by hand and adds a published entry.
 
 Tooling and published entries are public. The private repo holds guides, personas, topics, drafts, and full article text. Keeping that material in a separate tree reduces the risk of including it when copying or sharing this repository.
 
-- `skills/` holds, in workflow order, `interview-to-draft`, `article-refiner`, `humanizer` (runs after refining and before the review hash), `draft-persona-fanout`, and `visual-asset-proposal`. Rewriting skills read the private voice guide first.
-- `agents/` is reserved for agent definitions.
+- `skills/` holds, in workflow order, `article-research` (scan before the interview, dig after round one), `interview-to-draft`, `article-refiner`, `humanizer` (runs after refining and before the review hash), `draft-persona-fanout`, and `visual-asset-proposal`. Rewriting skills read the private voice guide first.
+- `agents/` holds agent definitions: `article-researcher`, the restricted web-research agent that `article-research` spawns.
 - `scripts/` holds the writing commands and guard.
 - `.githooks/` and `.github/workflows/` run local and continuous integration checks.
 - `docs/` holds decisions and the runbook index.
@@ -13,6 +13,8 @@ Tooling and published entries are public. The private repo holds guides, persona
 - `published/` holds summaries and links to published articles.
 
 Run `scripts/install-hooks` from the repo root. Copy `examples/settings.example.toml` to `settings.local.toml` and set `private_root` to the private repo’s location. The `WRITING_PRIVATE` environment variable takes precedence. The guard requires Python 3.11 or newer.
+
+To install a skill or an agent, symlink it into Claude Code's directories: `ln -s <this repo>/skills/<name> ~/.claude/skills/<name>` and `ln -s <this repo>/agents/<name>.md ~/.claude/agents/<name>.md`. `article-research` needs both `article-research` and `article-researcher`.
 
 ## Commands
 
@@ -31,7 +33,7 @@ Run `scripts/install-hooks` from the repo root. Copy `examples/settings.example.
 Use `--help` on any command for its options. Topic, article, check, and publish commands
 accept `--json`.
 
-The five skills, writing commands, and runbooks for drafting, reviewing, and
+The six skills, writing commands, and runbooks for drafting, reviewing, and
 publishing are available. Legacy content was seeded on 2026-11-18; no runbook was written for it.
 
 Run the tests with `python3 -B -m unittest scripts/test_guard.py scripts/test_header.py scripts/test_figure.py scripts/test_writing.py scripts/test_check.py`.

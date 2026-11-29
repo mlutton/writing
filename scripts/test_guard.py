@@ -109,6 +109,14 @@ class GuardTests(unittest.TestCase):
                 self.write(path, "Sample.\n")
                 self.assert_finding(self.run_guard("--all"), path, "path")
 
+    def test_research_directory_is_private_but_research_skill_is_not(self):
+        self.write("docs/research/report.md", "Sample.\n")
+        self.assert_finding(self.run_guard("--all"), "docs/research/report.md", "path")
+        (self.repo / "docs/research/report.md").unlink()
+        self.write("skills/article-research/SKILL.md", "Writes to research/ in the private repo.\n")
+        result = self.run_guard("--all")
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+
     def test_local_settings_path_is_rejected(self):
         path = "settings.local.toml"
         self.write(path, "# Local settings.\n")
