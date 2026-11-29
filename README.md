@@ -4,7 +4,8 @@ This repository holds tooling for an author’s article workflow with coding age
 
 Tooling and published entries are public. The private repo holds guides, personas, topics, drafts, and full article text. Keeping that material in a separate tree reduces the risk of including it when copying or sharing this repository.
 
-- `skills/` holds, in workflow order, `article-research` (scan before the interview, dig after round one), `interview-to-draft`, `article-refiner`, `humanizer` (runs after refining and before the review hash), `draft-persona-fanout`, and `visual-asset-proposal`. Rewriting skills read the private voice guide first.
+- `skills/` holds, in workflow order for the article skills, `article-research` (scan before the interview, dig after round one), `interview-to-draft`, `article-refiner`, `humanizer` (runs after refining and before the review hash), `draft-persona-fanout`, and `visual-asset-proposal`. Rewriting skills read the private voice guide first.
+- `skills/colleague-recommendation` sits outside the article workflow: it interviews the author about one former colleague and drafts a short LinkedIn recommendation, saved in the private repo's `recommendations/` folder. The author posts it themselves.
 - `agents/` holds agent definitions: `article-researcher`, the restricted web-research agent that `article-research` spawns.
 - `scripts/` holds the writing commands and guard.
 - `.githooks/` and `.github/workflows/` run local and continuous integration checks.
@@ -33,7 +34,7 @@ To install a skill or an agent, symlink it into Claude Code's directories: `ln -
 Use `--help` on any command for its options. Topic, article, check, and publish commands
 accept `--json`.
 
-The six skills, writing commands, and runbooks for drafting, reviewing, and
+The seven skills, writing commands, and runbooks for drafting, reviewing, and
 publishing are available. Legacy content was seeded on 2026-11-18; no runbook was written for it.
 
 Run the tests with `python3 -B -m unittest scripts/test_guard.py scripts/test_header.py scripts/test_figure.py scripts/test_writing.py scripts/test_check.py`.
