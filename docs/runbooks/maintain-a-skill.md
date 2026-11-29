@@ -30,7 +30,7 @@ and, when an upstream change was looked at and declined:
 - `hold_reason`: why.
 - `held_on`: `YYYY-MM-DD`.
 
-No skill here is copied in today, so none carries these fields.
+A skill adapted from another author's and changed here counts as written here: it keeps the evaluation fields and credits its origin in its own files, as `humanizer` does. The copied-in fields are only for a skill kept unchanged against an upstream commit. No skill here is copied in today, so none carries these fields.
 
 ## Procedure
 
