@@ -1,0 +1,15 @@
+#!/bin/sh
+# Check the whole commit message file for restricted text: comment lines, and with
+# commit.verbose the staged diff git adds below its scissors line. Git decides what it
+# strips or cuts from command-line flags (--cleanup, -v, --no-verbose) that a hook cannot
+# see, so any rule here about what git drops could be defeated. Checking every line is the
+# sound choice; at worst it is a false positive, which fails safe.
+set -eu
+scripts/guard --text "$1" || {
+    status=$?
+    # Exit 1 is a finding; any other status is a failure the guard already explained.
+    [ "$status" -eq 1 ] || exit "$status"
+    echo "guard: the whole message file was checked; with commit.verbose that includes the" \
+         "staged diff, so git commit --no-verbose, -m or -F checks only the message." >&2
+    exit "$status"
+}

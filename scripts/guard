@@ -19,6 +19,8 @@ DIRECTORIES = {
 PRIVATE_DIRECTORIES = {"private", "guides", "personas", "topics", "articles", "drafts", "research",
                        "recommendations", "recommendation"}
 EXAMPLE_DOMAINS = {"example.com", "example.org", "noreply.github.com"}
+# Public no-reply addresses that commit trailers carry.
+ALLOWED_ADDRESSES = {"noreply" + "@anthropic.com"}
 PRIVATE_NETWORKS = tuple(ipaddress.IPv4Network(network) for network in (
     "10" + ".0.0.0/8", "172" + ".16.0.0/12", "192" + ".168.0.0/16",
 ))
@@ -222,7 +224,8 @@ def content_findings(lines, published_entry, denylist):
     for number, line in enumerate(lines, 1):
         for rule, pattern in RULES.items():
             for match in pattern.finditer(line):
-                if rule == "email" and match[1].lower() in EXAMPLE_DOMAINS:
+                if rule == "email" and (match[1].lower() in EXAMPLE_DOMAINS
+                                        or match[0].lower() in ALLOWED_ADDRESSES):
                     continue
                 if rule == "private-ip":
                     try:
@@ -291,6 +294,33 @@ def inspect(root, name, mode, object_id, skip_missing, denylist):
             yield number, rule, reason
 
 
+TEXT_LIMIT = 1024 * 1024
+
+
+def text_findings(name, denylist):
+    """Check text that is not a file in the repository: content rules only.
+
+    The path and binary rules describe where a file sits in the repository, so they do not
+    apply. Text that cannot be decoded cannot be checked, so it is a finding.
+    """
+    if name == "-":
+        data = sys.stdin.buffer.read(TEXT_LIMIT + 1)
+    else:
+        with open(name, "rb") as file:
+            data = file.read(TEXT_LIMIT + 1)
+    if len(data) > TEXT_LIMIT:
+        raise ValueError("text is too large")
+    lines = content_lines(data)
+    if lines is None:
+        yield 1, "binary", "text could not be decoded"
+        return
+    for number, rule, reason in content_findings(lines, False, denylist):
+        # An inline marker may exempt a rule in a file but never a private deny term in
+        # text bound for a public place.
+        if rule == "denylist" or rule not in EXEMPTION.findall(lines[number - 1]):
+            yield number, rule, reason
+
+
 def candidates(args, root):
     if args.staged:
         changed = set(nul_records(git(
@@ -321,21 +351,38 @@ def main():
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--staged", action="store_true", help="check staged contents")
     mode.add_argument("--all", action="store_true", help="check candidate working-tree files")
+    mode.add_argument(
+        "--text", action="store_true",
+        help="check text that is not a repository file (issue or pull-request text, comments, "
+             "commit messages) given as FILE arguments, or `-` or no argument for stdin; "
+             "content rules and the private deny list only, and the deny list is required",
+    )
     parser.add_argument(
         "--require-denylist", action="store_true",
         help="fail instead of using built-in rules only when no private deny list is found",
     )
     parser.add_argument("paths", nargs="*")
     args = parser.parse_args()
-    if (not args.paths and not (args.staged or args.all)) or (
+    if args.text:
+        args.require_denylist = True
+        args.paths = args.paths or ["-"]
+    elif (not args.paths and not (args.staged or args.all)) or (
         args.paths and (args.staged or args.all)
     ):
-        parser.error("use --staged, --all, or one or more paths")
+        parser.error("use --staged, --all, --text, or one or more paths")
 
     try:
         root = Path(os.fsdecode(git("rev-parse", "--show-toplevel")).removesuffix("\n"))
         denylist = deny_patterns(root, args.require_denylist)
         found = False
+        if args.text:
+            for name in args.paths:
+                display = "<stdin>" if name == "-" else name
+                display = display.replace("\n", r"\n").replace("\r", r"\r")
+                for number, rule, reason in text_findings(name, denylist):
+                    print(f"{display}:{number}: {rule}: {reason}")
+                    found = True
+            return int(found)
         for name, mode, object_id in candidates(args, root):
             for number, rule, reason in inspect(root, name, mode, object_id, args.all, denylist):
                 display = name.replace("\n", r"\n").replace("\r", r"\r")
@@ -343,7 +390,8 @@ def main():
                 found = True
         return int(found)
     except DenylistRequired as error:
-        print(f"guard: {error}; the commit check will not run on built-in rules alone. "
+        what = "text check" if args.text else "commit check"
+        print(f"guard: {error}; the {what} will not run on built-in rules alone. "
               + SETUP_HINT, file=sys.stderr)
         return 2
     except (OSError, ValueError, re.error, subprocess.SubprocessError):
