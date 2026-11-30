@@ -11,6 +11,6 @@
 9. Before each review round, calculate the SHA-256 of the exact draft text and record it with the review.
 10. Resolve design and business questions with the author before drafting.
 11. Put a short summary, publication date, and link for each published article in `published/`. Keep the full text in the private repo.
-12. Run `scripts/guard --all` before every commit. The pre-commit hook runs `scripts/guard --staged` on staged content. Fix every guard finding before committing.
+12. Run `scripts/guard --all` before every commit. The pre-commit hook runs `scripts/guard --staged --require-denylist` on staged content and fails when it cannot find or read a private deny list with at least one term. It finds it from a linked worktree through the main checkout's `settings.local.toml`; the current worktree's settings win. Fix every guard finding before committing.
 13. Keep standing rules here and step-by-step procedures in `docs/runbooks/`.
 14. Keep each skill's evaluation record in the frontmatter of its own `skills/<name>/evals/README.md`, never in `SKILL.md`. Change a skill or its record only when the author asks, as a reviewed change. See `docs/runbooks/maintain-a-skill.md`.

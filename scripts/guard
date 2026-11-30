@@ -51,34 +51,100 @@ def nul_records(data):
 
 
 def deny_terms(denylist):
-    for line in denylist.read_text(encoding="utf-8").splitlines():
+    for line in denylist.read_text(encoding="utf-8-sig").splitlines():
         term = line.strip()
         if term and not term.startswith("#"):
             yield term
 
 
-def deny_patterns(root):
+SETUP_HINT = (
+    "Set WRITING_PRIVATE to the private repo's location, or set private_root in "
+    "settings.local.toml (see examples/settings.example.toml) at this repo's root or the "
+    "main checkout's root."
+)
+
+
+class DenylistRequired(Exception):
+    """The commit hook needs the private deny list and could not use it."""
+
+
+def settings_roots(root):
+    """The current worktree's root, then the main worktree's root when they differ."""
+    yield root
+    try:
+        common = os.fsdecode(git("rev-parse", "--git-common-dir", cwd=root)).removesuffix("\n")
+    except (OSError, subprocess.SubprocessError):
+        return
+    main = (root / common).resolve().parent
+    if main != root.resolve():
+        yield main
+
+
+def private_location(root, require_denylist=False):
+    """Return (location, source): WRITING_PRIVATE, then settings.local.toml.
+
+    A relative settings value is relative to the directory holding that settings file;
+    a relative WRITING_PRIVATE is relative to the current worktree's root.
+    """
+    location = os.environ.get("WRITING_PRIVATE")
+    if location is not None:
+        return root / Path(location).expanduser(), "WRITING_PRIVATE"
+    for base in settings_roots(root):
+        settings = base / "settings.local.toml"
+        try:
+            if not settings.is_file():
+                continue
+            with settings.open("rb") as file:
+                value = tomllib.load(file).get("private_root")
+            if value is not None and not isinstance(value, str):
+                raise ValueError("invalid private root")
+        except (OSError, ValueError):  # tomllib.TOMLDecodeError is a ValueError
+            if require_denylist:
+                raise DenylistRequired(
+                    "settings.local.toml could not be read or has an invalid private_root"
+                ) from None
+            raise
+        if value:
+            return base / Path(value).expanduser(), "settings.local.toml"
+    return None, None
+
+
+def read_terms(path, source, require_denylist):
+    """Read the deny list; under the flag, fail with a specific message."""
+    try:
+        terms = list(deny_terms(path))
+    except FileNotFoundError:
+        if require_denylist:
+            raise DenylistRequired(f"the deny list configured by {source} does not exist") from None
+        raise
+    except (OSError, ValueError):
+        if require_denylist:
+            raise DenylistRequired(
+                f"the deny list configured by {source} is unreadable or not a regular file"
+            ) from None
+        raise
+    if require_denylist and not terms:
+        raise DenylistRequired(f"the deny list configured by {source} has no terms")
+    return terms
+
+
+def deny_patterns(root, require_denylist=False):
     terms = list(BUILTIN_DENY_TERMS)
     # CI has no private repo; it writes the deny list to a file and names it here. A
     # named file that cannot be read is an error (exit 2), never a silent fallback.
     override = os.environ.get("GUARD_DENYLIST_FILE")
     if override:
-        terms.extend(deny_terms(Path(override)))
+        terms.extend(read_terms(Path(override), "GUARD_DENYLIST_FILE", require_denylist))
         return compile_terms(terms)
-    location = os.environ.get("WRITING_PRIVATE")
-    if location is None:
-        settings = root / "settings.local.toml"
-        if settings.is_file():
-            with settings.open("rb") as file:
-                location = tomllib.load(file).get("private_root")
-            if location is not None and not isinstance(location, str):
-                raise ValueError("invalid private root")
+    private_root, source = private_location(root, require_denylist)
+    if private_root is None:
+        if require_denylist:
+            raise DenylistRequired("no private deny list is configured")
+        print("guard: private deny list unavailable; using built-in rules only", file=sys.stderr)
+        return compile_terms(terms)
     try:
-        if not location:
-            raise FileNotFoundError
-        private_root = root / Path(location).expanduser()
-        denylist = private_root / "settings/guard-denylist.txt"
-        terms.extend(deny_terms(denylist))
+        terms.extend(read_terms(private_root / "settings/guard-denylist.txt", source,
+                                require_denylist))
     except FileNotFoundError:
         print("guard: private deny list unavailable; using built-in rules only", file=sys.stderr)
     return compile_terms(terms)
@@ -247,6 +313,10 @@ def main():
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--staged", action="store_true", help="check staged contents")
     mode.add_argument("--all", action="store_true", help="check candidate working-tree files")
+    parser.add_argument(
+        "--require-denylist", action="store_true",
+        help="fail instead of using built-in rules only when no private deny list is found",
+    )
     parser.add_argument("paths", nargs="*")
     args = parser.parse_args()
     if (not args.paths and not (args.staged or args.all)) or (
@@ -256,7 +326,7 @@ def main():
 
     try:
         root = Path(os.fsdecode(git("rev-parse", "--show-toplevel")).removesuffix("\n"))
-        denylist = deny_patterns(root)
+        denylist = deny_patterns(root, args.require_denylist)
         found = False
         for name, mode, object_id in candidates(args, root):
             for number, rule, reason in inspect(root, name, mode, object_id, args.all, denylist):
@@ -264,6 +334,10 @@ def main():
                 print(f"{display}:{number}: {rule}: {reason}")
                 found = True
         return int(found)
+    except DenylistRequired as error:
+        print(f"guard: {error}; the commit check will not run on built-in rules alone. "
+              + SETUP_HINT, file=sys.stderr)
+        return 2
     except (OSError, ValueError, re.error, subprocess.SubprocessError):
         print("guard: could not complete the check; verify Git state, paths, and settings",
               file=sys.stderr)
