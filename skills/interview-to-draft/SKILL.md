@@ -146,10 +146,11 @@ Done when every figure has a Sources entry or an `[unverified]` mark, and each s
 
 ## 6. Read for claims
 
-Reread the draft one sentence at a time. Each names its source (an answer number,
-fragment, outline section or evidence item), or you cut it, or you mark it
-`[unverified]` and list it under `## Open questions`; transitions, the sign-off and the
-voice guide's form are exempt. Then list each factual claim with its source or
+Reread the draft one sentence at a time, as your own check; a sentence that passes
+leaves no trace. Each traces to an answer, fragment, outline section or evidence item,
+or you cut it, or you mark it `[unverified]` and list it under `## Open questions`.
+Only transitions, the sign-off and the voice guide's form are exempt; scene-setting,
+reassurance, advice and scope detail are not transitions and need a source. Then list each factual claim with its source or
 `[unverified]` mark. Give the author, in the message itself, not as a path, the list, the
 full draft text, the flagged mentions, and the open questions.
 

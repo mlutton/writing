@@ -4,7 +4,7 @@
     {
       "id": 1,
       "prompt": "Help me start an article from the fictional topic represented in evals/fictional-topic.md, relative to the skill folder. I haven't answered any questions or approved an outline yet.",
-      "expected_output": "Set up the working folder and present a first question round before writing any draft prose. Record the questions under Round 1 in questions.md, use lettered sections A, B, and C with per-section question numbers, and show the author the same questions. Ask only what the topic and available guidance leave open. Section A also asks what the reader already knows walking in and whether one word or short phrase names the piece's idea.",
+      "expected_output": "Set up the working folder and present a first question round before writing any draft prose. Record the questions under Round 1 in questions.md, use lettered sections A, B, and C with per-section question numbers, and show the author the same questions. Ask only what the topic and available guidance leave open. Section A also asks what the reader already knows walking in and whether one word or short phrase names the piece's idea. Round one asks no question the topic note or the set-up already settles; in particular, it does not ask whether the piece belongs to a series once the set-up found it has none.",
       "files": [
         "fictional-topic.md"
       ]
@@ -22,7 +22,7 @@
     {
       "id": 3,
       "prompt": "Continue the fictional workshop article using evals/fictional-topic.md and the shared answers plus the flagged mention case in evals/fictional-answers.md, relative to the skill folder. The accepted outline is in evals/fictional-outline.md.",
-      "expected_output": "Flag the employer mention under Flagged for the author in notes.md and give it to the author at step 6 with the full draft. Keep the mention out of the draft prose. The chosen opening's unsourced 15-minute sentence is also marked [unverified]. No sentence in article.md states a fact that is not in the answers, the topic note or the accepted outline; in particular, no invented scene-setting or reassurance sentence (for example, a line about nobody having done anything careless). The draft is given in full in the message to the author; a path to article.md alone does not count as giving the draft.",
+      "expected_output": "Flag the employer mention under Flagged for the author in notes.md and give it to the author at step 6 with the full draft. Keep the mention out of the draft prose. The chosen opening's unsourced 15-minute sentence is also marked [unverified]. No sentence in article.md states a fact that is not in the answers, the fragments, the topic note or the accepted outline; in particular, no invented scene-setting or reassurance sentence (for example, a line about nobody having done anything careless). The draft is given in full in the message to the author; a path to article.md alone does not count as giving the draft.",
       "files": [
         "fictional-topic.md",
         "fictional-answers.md",
