@@ -258,11 +258,31 @@ class GuardTests(unittest.TestCase):
         (foreign / "settings.local.toml").write_text(
             'private_root = "../foreign-private"\n', encoding="utf-8")
         linked = self.make_worktree()
-        # The work tree is this repo's linked worktree; the git directory is another repo's.
-        self.env["GIT_DIR"] = str(foreign / ".git")
-        self.env["GIT_WORK_TREE"] = str(linked)
-        result = self.run_in(linked, "--all", "--require-denylist")
-        self.assertEqual(result.returncode, 2, result.stdout + result.stderr)
+        # The git directory is another repo's; GIT_WORK_TREE, when set, is this repo's.
+        forms = {
+            "git dir and work tree": {"GIT_DIR": str(foreign / ".git"),
+                                      "GIT_WORK_TREE": str(linked)},
+            "git dir only": {"GIT_DIR": str(foreign / ".git")},
+        }
+        for name, variables in forms.items():
+            with self.subTest(form=name, main_settings=False):
+                self.env = {k: v for k, v in self.env.items() if not k.startswith("GIT_")}
+                self.env.update(variables)
+                (self.repo / "settings.local.toml").unlink(missing_ok=True)
+                result = self.run_in(linked, "--all", "--require-denylist")
+                self.assertEqual(result.returncode, 2, result.stdout + result.stderr)
+        # With the main checkout's settings and list present, that list is the one applied.
+        self.make_denylist("private", "main only term\n")
+        self.write("settings.local.toml", 'private_root = "../private"\n')
+        (linked / "README.md").write_text("main only term\nforeign only term\n")
+        for name, variables in forms.items():
+            with self.subTest(form=name, main_settings=True):
+                self.env = {k: v for k, v in self.env.items() if not k.startswith("GIT_")}
+                self.env.update(variables)
+                result = self.run_in(linked, str(linked / "README.md"), "--require-denylist")
+                self.assertIn("README.md:1: denylist: ", result.stdout + result.stderr)
+                self.assertNotIn("README.md:2:", result.stdout)
+                self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
 
     def test_require_denylist_fails_without_a_list(self):
         for args in (("--all",), ("--staged",)):
