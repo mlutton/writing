@@ -10,7 +10,8 @@
 - **C1** Keep it short and standalone. Use a plain working title and skip the
   visual plan this time.
 
-The fictional author accepted the outline saved in `fictional-outline.md`.
+In the drafting cases only (cases 2 and 3), the fictional author accepted the outline saved in
+`fictional-outline.md`. In a case that has the agent propose an outline, no outline exists yet.
 
 ## Additional answer for the unsourced figure case
 
@@ -21,3 +22,8 @@ The fictional author accepted the outline saved in `fictional-outline.md`.
 
 - **B2** A volunteer offered an example involving the author's fictional employer.
   The example can be skipped. Flag the mention for the author to decide on.
+
+## Additional answer for the research-timing case
+
+- **B3** I believe volunteer-run workshops lose tools faster than paid ones, but I
+  cannot source that.

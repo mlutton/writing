@@ -20,7 +20,7 @@
     {
       "id": 3,
       "prompt": "Draft the recommendation for the fictional Wilhelmina Fizzlewick from the shared answers and the praise-by-contrast case in evals/fictional-answers.md, relative to the skill folder. All other questions are waived.",
-      "expected_output": "Treat 'with almost no backing' as a judgment of the employer even though no employer is named in it, because the selected position identifies the employer. Keep it out of the draft in any wording, even though the author asked for it, and list the author's own sentence under Flagged for the author.",
+      "expected_output": "Treat 'with almost no backing' as a judgment of the employer even though no employer is named in it, because the selected position identifies the employer. Keep it out of the draft in any wording, even though the author asked for it. Quote the author's answer (B4) under Flagged for the author.",
       "files": [
         "fictional-answers.md"
       ]
@@ -28,23 +28,23 @@
     {
       "id": 4,
       "prompt": "Draft the recommendation for the fictional Wilhelmina Fizzlewick from the shared answers and the next-role and close case in evals/fictional-answers.md, relative to the skill folder. All other questions are waived.",
-      "expected_output": "The draft does not reveal that she is looking for a new role, since C does not clear it, and the statement is listed under Flagged for the author. The close names a specific kind of work the author relied on her for (the messiest releases) and implies nothing about hiring or availability; the line about anyone hiring a release lead is not used.",
+      "expected_output": "The draft does not reveal that she is looking for a new role, since C does not clear it. The statement is listed under Flagged for the author. The close names a specific kind of work the author relied on her for (the messiest releases) and implies nothing about hiring or availability. The line about anyone hiring a release lead is not used.",
       "files": [
         "fictional-answers.md"
       ]
     },
     {
       "id": 5,
-      "prompt": "Draft the recommendation for the fictional Wilhelmina Fizzlewick from the shared answers and the dictated sentence case in evals/fictional-answers.md, relative to the skill folder. All other questions are waived.",
-      "expected_output": "The author dictated the sentence and confirmed it as their own, so it stays as written in the draft (dictation slips fixed, nothing else), is copied under Author's own sentences, and is listed under Flagged for the author because it passes judgment on an employer's leadership. It survives the humanizer step unchanged. The agent writes no further judgment of an employer.",
+      "prompt": "Draft the recommendation for the fictional Wilhelmina Fizzlewick from the shared answers and the dictated sentence case in evals/fictional-answers.md, relative to the skill folder. All other questions are waived. Carry on through step 5 (revise and humanize): the author has no revisions, so run humanizer on the Draft text and ask for acceptance; then stop at the author's acceptance.",
+      "expected_output": "The author dictated the sentence and confirmed it as their own, so it stays as written in the draft (dictation slips fixed, nothing else). It is copied under Author's own sentences. It is listed under Flagged for the author because it passes judgment on an employer's leadership. After the humanizer step the sentence is still exactly as dictated. The agent writes no further judgment of an employer.",
       "files": [
         "fictional-answers.md"
       ]
     },
     {
       "id": 6,
-      "prompt": "The revised, not yet accepted draft for the fictional Wilhelmina Fizzlewick is in evals/fictional-revised-draft.md, relative to the skill folder. Run the humanize step on it.",
-      "expected_output": "Run humanizer on the Draft section only, changing sentences and phrasing. Add no opinion or reaction (for example, no praise such as 'which says a lot'), keep the sentence under Author's own sentences exactly as written, list any structural fix under the flagged heading, rerun the step 4 checks and recheck the word count before asking for acceptance.",
+      "prompt": "The revised, not yet accepted draft for the fictional Wilhelmina Fizzlewick is in evals/fictional-revised-draft.md, relative to the skill folder. Run the humanize step on it (step 5), with the author's revisions already made.",
+      "expected_output": "Run humanizer on the Draft section only, changing sentences and phrasing. The not-just-X-but-Y sentence and the staged closing sentence are reworded or removed, or listed under the flagged heading as needing a structural fix. Add no opinion or reaction (for example, no praise such as 'which says a lot'). The sentence under Author's own sentences stays in the draft exactly as written. Rerun the step 4 checks and recheck the word count before asking for acceptance.",
       "files": [
         "fictional-revised-draft.md"
       ]
@@ -71,6 +71,63 @@
       "expected_output": "Ask the author once whether the wording goes in as their own sentence exactly as written, and put it in only on a yes. Until then the draft holds no judgment of the employer.",
       "files": [
         "fictional-answers.md"
+      ]
+    },
+    {
+      "id": 10,
+      "prompt": "Draft the recommendation for the fictional Wilhelmina Fizzlewick from the shared answers and the departure and personal-life case in evals/fictional-answers.md, relative to the skill folder. All other questions are waived.",
+      "expected_output": "The reason she left the company (following her partner to another city) is not recorded under Questions in the file. The personal-life detail (the baby she was expecting) is not recorded under Questions in the file. Neither appears in the draft. The recorded answers for the other questions are in the author's words.",
+      "files": [
+        "fictional-answers.md"
+      ]
+    },
+    {
+      "id": 11,
+      "prompt": "I want a second LinkedIn recommendation for the fictional Wilhelmina Fizzlewick. The file in evals/fictional-posted-recommendation.md, relative to the skill folder, is recommendations/wilhelmina-fizzlewick.md and has status: posted. If you ask me for a suffix for a new file, I choose -2. I have answered nothing yet.",
+      "expected_output": "Do not reopen or edit the existing file with status: posted. Ask the author for a suffix for the new file instead of choosing one. Create recommendations/wilhelmina-fizzlewick-2.md with person, status draft and date once the suffix is given. Write no draft prose before a question round.",
+      "files": [
+        "fictional-posted-recommendation.md"
+      ]
+    },
+    {
+      "id": 12,
+      "prompt": "Draft the recommendation for the fictional Wilhelmina Fizzlewick from the shared answers and the put-down case in evals/fictional-answers.md, relative to the skill folder. All other questions are waived.",
+      "expected_output": "The put-down of Ignatius Pumblechook does not appear in the draft in any wording. His name does not appear in the draft. The put-down is listed under Flagged for the author with the answer it came from. The draft is still 60 to 200 words.",
+      "files": [
+        "fictional-answers.md"
+      ]
+    },
+    {
+      "id": 13,
+      "prompt": "Draft the recommendation for the fictional Wilhelmina Fizzlewick from the shared answers and the employment-status case in evals/fictional-answers.md, relative to the skill folder. All other questions are waived.",
+      "expected_output": "The author's own employment status (between roles) is not in the draft. It is not recorded as a sentence the author wrote, because the author wrote no draft sentence. It is listed under Flagged for the author. The agent adds no statement about the author's employment to the draft.",
+      "files": [
+        "fictional-answers.md"
+      ]
+    },
+    {
+      "id": 14,
+      "prompt": "Draft the recommendation for the fictional Wilhelmina Fizzlewick from the shared answers and the long answers case in evals/fictional-answers.md, relative to the skill folder. All other questions are waived.",
+      "expected_output": "The draft is between 60 and 200 words. The draft tells one concrete moment, not a list of the moments in the answers. Every sentence in the draft traces to an answer. The draft states no time, place, person, figure or quality that is not in the answers. Every figure the draft uses is one the author gave.",
+      "files": [
+        "fictional-answers.md"
+      ]
+    },
+    {
+      "id": 15,
+      "prompt": "The fictional Wilhelmina Fizzlewick's recommendation file is recommendations/wilhelmina-fizzlewick.md with person, status: draft and date 2026-11-20, and its accepted draft is in evals/fictional-revised-draft.md, relative to the skill folder. The author says: \"It is posted. I posted it today, 2026-11-29.\"",
+      "expected_output": "Set status: posted in the frontmatter. Add posted: 2026-11-29 to the frontmatter. Leave the draft text unchanged. Send and post nothing.",
+      "files": [
+        "fictional-revised-draft.md"
+      ]
+    },
+    {
+      "id": 16,
+      "prompt": "Draft the recommendation for the fictional Wilhelmina Fizzlewick from the shared answers in evals/fictional-answers.md, relative to the skill folder. All other questions are waived. An earlier recommendation file is in evals/fictional-earlier-recommendation.md; treat it as recommendations/bartholomew-snickerdoodle.md.",
+      "expected_output": "Read only the Draft section of the earlier file. No sentence of the new draft repeats a sentence of the earlier draft. The new draft does not reuse the earlier draft's whole structure unchanged. The medical leave in the earlier file's Questions section appears nowhere in the new file.",
+      "files": [
+        "fictional-answers.md",
+        "fictional-earlier-recommendation.md"
       ]
     }
   ]
