@@ -53,6 +53,34 @@ Gorbleton project. In each case below, all other questions are waived.
 
 - **B4** Put this in: "The company's leadership failed the platform group."
 
+## Additional answers for the departure and personal-life case
+
+- **B4** She left Zorblatt Quillfeather Freight in 2022 to follow her partner to another
+  city, and she was expecting a baby that spring.
+- **C1** Nothing is marked confidential.
+
+## Additional answer for the put-down case
+
+- **B4** Ignatius Pumblechook kept blocking her reviews and was hopeless at his job, so
+  she ended up doing his work too.
+- **C1** Nothing is marked confidential.
+
+## Additional answer for the employment-status case
+
+- **B4** I'm between roles at the moment, so I finally have time to write this.
+- **C1** Nothing is marked confidential.
+
+## Additional answers for the long answers case
+
+- **B4** She also ran the Friday release review for two years. She brought a printed
+  checklist, which the group joked about, and the checklist found a missing config flag
+  the week we moved to the new build server.
+- **B5** In her first month she tidied the old deploy scripts, wrote a short guide for
+  new hires, and took the late shift on the release before the holidays.
+- **B6** She mentored two junior engineers, and one of them later took over the on-call
+  rota. She also ran a lunchtime session on rollback habits.
+- **C1** Nothing is marked confidential.
+
 ## Humanizer case
 
 The revised draft, not yet accepted, is in `fictional-revised-draft.md`.
