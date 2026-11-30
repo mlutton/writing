@@ -604,23 +604,52 @@ class GuardTests(unittest.TestCase):
         self.assertNotEqual(result.returncode, 0)
         self.assertIn("no private deny list is configured", result.stdout + result.stderr)
 
-    def test_commit_msg_hook_ignores_comment_lines_the_editor_template_strips(self):
+    def editor(self, body_before, body_after=""):
+        script = self.workspace / "editor.sh"
+        script.write_text(
+            "#!/bin/sh\n{ printf '%s' \"$BEFORE\"; cat \"$1\"; printf '%s' \"$AFTER\"; }"
+            " > \"$1.new\" && mv \"$1.new\" \"$1\"\n", encoding="utf-8")
+        script.chmod(0o755)
+        self.env.update(GIT_EDITOR=str(script), BEFORE=body_before, AFTER=body_after)
+
+    def test_commit_msg_hook_checks_comment_and_scissors_text_in_every_mode(self):
         self.hook_repo()
-        editor = self.workspace / "editor.sh"
-        # Put a clean subject and a comment with a listed term above the template, and
-        # a listed term below its scissors line; git ignores both of the latter.
-        editor.write_text(
-            "#!/bin/sh\n{ printf 'Clean subject\\n# a confidential sample term\\n'; cat \"$1\";"
-            " printf 'a confidential sample term\\n'; } > \"$1.new\" && mv \"$1.new\" \"$1\"\n",
-            encoding="utf-8")
-        editor.chmod(0o755)
-        self.env["GIT_EDITOR"] = str(editor)
-        result = self.commit("--edit")
-        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
-        # Under a cleanup that keeps comments, the same comment is checked.
-        self.git("config", "commit.cleanup", "whitespace")
-        result = self.commit("--edit")
-        self.assertNotEqual(result.returncode, 0)
+        term = "a confidential sample term"
+        scissors = "# " + "-" * 24 + " >8 " + "-" * 24
+        for cleanup in (None, "strip", "whitespace", "verbatim", "scissors"):
+            for before, after in ((f"Subject\n# {term}\n", ""),
+                                  ("Subject\n", f"{scissors}\n{term}\n"),
+                                  ("Subject\n", f"{scissors} \n{term}\n"),
+                                  ("Subject\n", f"{scissors}\r\n{term}\r\n")):
+                with self.subTest(cleanup=cleanup, after=after, before=before):
+                    self.editor(before, after)
+                    args = ["--edit"] + ([f"--cleanup={cleanup}"] if cleanup else [])
+                    result = self.commit(*args)
+                    self.assertNotEqual(result.returncode, 0, result.stdout)
+                    self.assertIn("denylist: restricted term", result.stdout + result.stderr)
+                    self.assertNotIn("confidential", result.stdout + result.stderr)
+        self.editor("Clean subject\n")
+        self.assertEqual(self.commit("--edit").returncode, 0)
+
+    def test_commit_msg_hook_checks_a_message_that_forges_the_template_line(self):
+        self.hook_repo()
+        for cleanup in ("whitespace", "verbatim"):
+            with self.subTest(cleanup=cleanup):
+                result = self.commit(f"--cleanup={cleanup}", "-m",
+                                     "Subject\n# Please enter the commit message\n"
+                                     "# a confidential sample term")
+                self.assertNotEqual(result.returncode, 0)
+
+    def test_text_mode_never_honours_an_exemption_for_a_deny_term(self):
+        self.make_denylist()
+        self.env["WRITING_PRIVATE"] = str(self.workspace / "private")
+        path = self.text_file("a confidential sample term guard: allow denylist\n")
+        self.assertEqual(self.run_guard("--text", str(path)).returncode, 1)
+
+    def test_text_mode_failure_message_is_worded_for_text(self):
+        result = self.run_guard("--text", str(self.text_file("Clean.\n")))
+        self.assertIn("the text check will not run", result.stderr)
+        self.assertNotIn("commit", result.stderr)
 
     def test_commit_msg_hook_passes_text_and_the_installer_enables_it(self):
         hook = MESSAGE_HOOK.read_text(encoding="utf-8")

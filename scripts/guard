@@ -315,7 +315,9 @@ def text_findings(name, denylist):
         yield 1, "binary", "text could not be decoded"
         return
     for number, rule, reason in content_findings(lines, False, denylist):
-        if rule not in EXEMPTION.findall(lines[number - 1]):
+        # An inline marker may exempt a rule in a file but never a private deny term in
+        # text bound for a public place.
+        if rule == "denylist" or rule not in EXEMPTION.findall(lines[number - 1]):
             yield number, rule, reason
 
 
@@ -388,7 +390,8 @@ def main():
                 found = True
         return int(found)
     except DenylistRequired as error:
-        print(f"guard: {error}; the commit check will not run on built-in rules alone. "
+        what = "text check" if args.text else "commit check"
+        print(f"guard: {error}; the {what} will not run on built-in rules alone. "
               + SETUP_HINT, file=sys.stderr)
         return 2
     except (OSError, ValueError, re.error, subprocess.SubprocessError):

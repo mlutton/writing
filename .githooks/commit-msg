@@ -1,25 +1,8 @@
 #!/bin/sh
-# Check the commit message for restricted text. Git strips comment lines, and the text
-# below its scissors line, only when it showed its editor template (which holds the
-# "Please enter the commit message" line) and the cleanup mode strips (not whitespace or
-# verbatim). Only then are comment lines blanked, keeping line numbers, and the text below
-# a scissors line the template marked with "Do not modify or remove the line above" is
-# blanked too. Otherwise git keeps all of it in the message, so all of it is checked.
+# Check the whole commit message file for restricted text, comment lines included. The
+# hook cannot see git's command-line options (--cleanup, -v, --no-verbose), and they decide
+# what git strips or truncates, so any rule here about what git drops can be defeated.
+# Checking every line is the sound choice; the editor template's status lines carry no
+# private text, so a false positive is rare and fails safe.
 set -eu
-message=$1
-cleanup=$(git config --get commit.cleanup || true)
-char=$(git config --get core.commentChar || true)
-case "$char" in ""|auto) char='#' ;; esac
-case "$cleanup" in
-    whitespace|verbatim) exec scripts/guard --text "$message" ;;
-esac
-if ! grep -qF "$char Please enter the commit message" "$message"; then
-    exec scripts/guard --text "$message"
-fi
-scissors=0
-if grep -qF "$char Do not modify or remove the line above" "$message"; then scissors=1; fi
-awk -v c="$char" -v scissors="$scissors" '
-    scissors == 1 && index($0, c " ------------------------ >8 ------------------------") == 1 { cut = 1 }
-    cut || index($0, c) == 1 { print ""; next }
-    { print }
-' "$message" | scripts/guard --text -
+exec scripts/guard --text "$1"
