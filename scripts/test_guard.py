@@ -250,6 +250,20 @@ class GuardTests(unittest.TestCase):
         self.assertIn("README.md:1: denylist: ", result.stdout)
         self.assertNotIn("README.md:2:", result.stdout)
 
+    def test_git_environment_for_another_repository_is_ignored(self):
+        self.make_denylist("foreign-private", "foreign only term\n")
+        foreign = self.workspace / "foreign"
+        foreign.mkdir()
+        subprocess.run(["git", "init", "-q"], cwd=foreign, check=True, capture_output=True)
+        (foreign / "settings.local.toml").write_text(
+            'private_root = "../foreign-private"\n', encoding="utf-8")
+        linked = self.make_worktree()
+        # The work tree is this repo's linked worktree; the git directory is another repo's.
+        self.env["GIT_DIR"] = str(foreign / ".git")
+        self.env["GIT_WORK_TREE"] = str(linked)
+        result = self.run_in(linked, "--all", "--require-denylist")
+        self.assertEqual(result.returncode, 2, result.stdout + result.stderr)
+
     def test_require_denylist_fails_without_a_list(self):
         for args in (("--all",), ("--staged",)):
             with self.subTest(args=args):

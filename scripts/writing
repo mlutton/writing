@@ -27,9 +27,12 @@ def settings_roots(public_root):
     """
     yield public_root, "settings"
     try:
+        local = subprocess.run(["git", "rev-parse", "--local-env-vars"], cwd=public_root,
+                               capture_output=True, text=True, check=True).stdout.split()
+        clean = {k: v for k, v in os.environ.items() if k not in local}
         top, common = (
-            subprocess.run(["git", "rev-parse", flag], cwd=public_root, capture_output=True,
-                           text=True, check=True).stdout.rstrip("\n")
+            subprocess.run(["git", "rev-parse", flag], cwd=public_root, env=clean,
+                           capture_output=True, text=True, check=True).stdout.rstrip("\n")
             for flag in ("--show-toplevel", "--git-common-dir")
         )
         main = (public_root / common).resolve().parent

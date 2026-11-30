@@ -157,6 +157,29 @@ class WritingWorktreeSettingsTests(unittest.TestCase):
         _, out = self.paths(self.main)
         self.assertEqual(out["private_source"], "settings")
 
+    def test_git_environment_for_another_repository_is_ignored(self):
+        foreign = self.workspace / "foreign"
+        foreign.mkdir()
+        self.git("init", "-q", cwd=foreign)
+        (foreign / "foreign-private").mkdir()
+        self.settings(foreign, "foreign-private")
+        for key, value in (("GIT_DIR", foreign / ".git"), ("GIT_WORK_TREE", foreign)):
+            self.env[key] = str(value)
+        result, out = self.paths(self.linked, "--require-private")
+        self.assertEqual(result.returncode, 3)
+        self.settings(self.main, "../private")
+        _, out = self.paths(self.linked)
+        self.assertEqual(out["private_root"], str(self.private))
+        self.assertEqual(out["private_source"], "main-settings")
+
+    def test_copy_nested_in_another_repository_ignores_its_settings(self):
+        nested = self.main / "nested"
+        (nested / "scripts").mkdir(parents=True)
+        shutil.copy2(SCRIPT, nested / "scripts" / "writing")
+        self.settings(self.main, "../private")
+        result, out = self.paths(nested, "--require-private")
+        self.assertEqual(result.returncode, 3)
+
 
 class WritingCommandTests(unittest.TestCase):
     SUMMARY = (
