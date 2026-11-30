@@ -196,6 +196,108 @@ class GuardTests(unittest.TestCase):
         self.assertEqual(result.returncode, 2)
         self.assertEqual(result.stdout, "")
 
+    def make_denylist(self, name="private", words="a confidential sample term\n"):
+        private_root = self.workspace / name
+        (private_root / "settings").mkdir(parents=True, exist_ok=True)
+        (private_root / "settings/guard-denylist.txt").write_text(words, encoding="utf-8")
+        return private_root
+
+    def make_worktree(self):
+        self.git("add", ".")
+        self.git("-c", "user.name=t", "-c", "user.email=t@example.com", "commit", "-qm", "base")
+        linked = self.workspace / "linked"
+        self.git("worktree", "add", "-q", "-b", "other", str(linked))
+        return linked
+
+    def run_in(self, cwd, *args):
+        return subprocess.run(
+            [sys.executable, "scripts/guard", *args], cwd=cwd, env=self.env,
+            capture_output=True, text=True,
+        )
+
+    def test_linked_worktree_finds_settings_in_main_worktree(self):
+        self.make_denylist()
+        self.write("settings.local.toml", 'private_root = "../private"\n')
+        linked = self.make_worktree()
+        (linked / "README.md").write_text("A confidential sample term\n", encoding="utf-8")
+        result = self.run_in(linked, "--all", "--require-denylist")
+        self.assertEqual(result.returncode, 1, result.stderr)
+        self.assertIn("README.md:1: denylist: ", result.stdout)
+        self.assertEqual(result.stderr, "")
+
+    def test_relative_private_root_is_relative_to_its_settings_file(self):
+        self.make_denylist()
+        self.write("settings.local.toml", 'private_root = "../private"\n')
+        linked = self.make_worktree()
+        # The linked worktree sits beside the main one; a path joined to the linked
+        # root would also resolve, so move it deeper to tell the two apart.
+        deeper = self.workspace / "nest" / "linked2"
+        self.git("worktree", "add", "-q", "-b", "other2", str(deeper))
+        (deeper / "README.md").write_text("A confidential sample term\n", encoding="utf-8")
+        result = self.run_in(deeper, "--all", "--require-denylist")
+        self.assertEqual(result.returncode, 1, result.stderr)
+        self.assertIn("README.md:1: denylist: ", result.stdout)
+
+    def test_current_worktree_settings_win_over_main_worktree(self):
+        self.make_denylist("private", "main only term\n")
+        self.make_denylist("private2", "linked only term\n")
+        self.write("settings.local.toml", 'private_root = "../private"\n')
+        linked = self.make_worktree()
+        (linked / "settings.local.toml").write_text('private_root = "../private2"\n')
+        (linked / "README.md").write_text("linked only term\nmain only term\n")
+        result = self.run_in(linked, "--all", "--require-denylist")
+        self.assertIn("README.md:1: denylist: ", result.stdout)
+        self.assertNotIn("README.md:2:", result.stdout)
+
+    def test_require_denylist_fails_without_a_list(self):
+        for args in (("--all",), ("--staged",)):
+            with self.subTest(args=args):
+                result = self.run_guard(*args, "--require-denylist")
+                self.assertEqual(result.returncode, 2)
+                self.assertEqual(result.stdout, "")
+                self.assertIn("WRITING_PRIVATE", result.stderr)
+                self.assertIn("settings.local.toml", result.stderr)
+
+    def test_require_denylist_fails_when_configured_list_is_missing(self):
+        self.write("settings.local.toml", 'private_root = "../absent"\n')
+        result = self.run_guard("--all", "--require-denylist")
+        self.assertEqual(result.returncode, 2)
+        self.assertIn("WRITING_PRIVATE", result.stderr)
+        self.env["WRITING_PRIVATE"] = str(self.workspace / "absent")
+        self.assertEqual(self.run_guard("--all", "--require-denylist").returncode, 2)
+
+    def test_require_denylist_passes_with_a_list(self):
+        self.write("settings.local.toml", 'private_root = "../private"\n')
+        self.make_denylist()
+        result = self.run_guard("--all", "--require-denylist")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(result.stderr, "")
+
+    def test_writing_private_wins_over_settings(self):
+        self.make_denylist("private", "settings term\n")
+        self.make_denylist("env-private", "env term\n")
+        self.write("settings.local.toml", 'private_root = "../private"\n')
+        self.env["WRITING_PRIVATE"] = str(self.workspace / "env-private")
+        self.write("README.md", "env term\nsettings term\n")
+        result = self.run_guard("--all", "--require-denylist")
+        self.assertIn("README.md:1: denylist: ", result.stdout)
+        self.assertNotIn("README.md:2:", result.stdout)
+
+    def test_without_the_flag_a_missing_list_still_falls_back(self):
+        result = self.run_guard("--all")
+        self.assertEqual(result.returncode, 0, result.stdout)
+        self.assertIn("using built-in rules only", result.stderr)
+        linked = self.make_worktree()
+        result = self.run_in(linked, "--all")
+        self.assertEqual(result.returncode, 0, result.stdout)
+        self.assertIn("using built-in rules only", result.stderr)
+
+    def test_denylist_file_override_satisfies_the_flag(self):
+        listed = self.workspace / "ci-denylist.txt"
+        listed.write_text("a confidential sample term\n")
+        self.env["GUARD_DENYLIST_FILE"] = str(listed)
+        self.assertEqual(self.run_guard("--all", "--require-denylist").returncode, 0)
+
     def test_denylist_hit_never_prints_the_term(self):
         listed = self.workspace / "ci-denylist.txt"
         term = "zebra-crossing-sample"

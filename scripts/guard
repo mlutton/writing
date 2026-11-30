@@ -57,7 +57,44 @@ def deny_terms(denylist):
             yield term
 
 
-def deny_patterns(root):
+class DenylistRequired(Exception):
+    """The commit hook needs the private deny list and could not use it."""
+
+
+def settings_roots(root):
+    """The current worktree's root, then the main worktree's root when they differ."""
+    yield root
+    try:
+        common = os.fsdecode(git("rev-parse", "--git-common-dir", cwd=root)).removesuffix("\n")
+    except (OSError, subprocess.SubprocessError):
+        return
+    main = (root / common).resolve().parent
+    if main != root.resolve():
+        yield main
+
+
+def private_location(root):
+    """Return the private repo location: WRITING_PRIVATE, then settings.local.toml.
+
+    A relative settings value is relative to the directory holding that settings file;
+    a relative WRITING_PRIVATE is relative to the current worktree's root.
+    """
+    location = os.environ.get("WRITING_PRIVATE")
+    if location is not None:
+        return root / Path(location).expanduser()
+    for base in settings_roots(root):
+        settings = base / "settings.local.toml"
+        if settings.is_file():
+            with settings.open("rb") as file:
+                value = tomllib.load(file).get("private_root")
+            if value is not None and not isinstance(value, str):
+                raise ValueError("invalid private root")
+            if value:
+                return base / Path(value).expanduser()
+    return None
+
+
+def deny_patterns(root, require_denylist=False):
     terms = list(BUILTIN_DENY_TERMS)
     # CI has no private repo; it writes the deny list to a file and names it here. A
     # named file that cannot be read is an error (exit 2), never a silent fallback.
@@ -65,21 +102,14 @@ def deny_patterns(root):
     if override:
         terms.extend(deny_terms(Path(override)))
         return compile_terms(terms)
-    location = os.environ.get("WRITING_PRIVATE")
-    if location is None:
-        settings = root / "settings.local.toml"
-        if settings.is_file():
-            with settings.open("rb") as file:
-                location = tomllib.load(file).get("private_root")
-            if location is not None and not isinstance(location, str):
-                raise ValueError("invalid private root")
     try:
-        if not location:
+        private_root = private_location(root)
+        if private_root is None:
             raise FileNotFoundError
-        private_root = root / Path(location).expanduser()
-        denylist = private_root / "settings/guard-denylist.txt"
-        terms.extend(deny_terms(denylist))
+        terms.extend(deny_terms(private_root / "settings/guard-denylist.txt"))
     except FileNotFoundError:
+        if require_denylist:
+            raise DenylistRequired
         print("guard: private deny list unavailable; using built-in rules only", file=sys.stderr)
     return compile_terms(terms)
 
@@ -247,6 +277,10 @@ def main():
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--staged", action="store_true", help="check staged contents")
     mode.add_argument("--all", action="store_true", help="check candidate working-tree files")
+    parser.add_argument(
+        "--require-denylist", action="store_true",
+        help="fail instead of using built-in rules only when no private deny list is found",
+    )
     parser.add_argument("paths", nargs="*")
     args = parser.parse_args()
     if (not args.paths and not (args.staged or args.all)) or (
@@ -256,7 +290,7 @@ def main():
 
     try:
         root = Path(os.fsdecode(git("rev-parse", "--show-toplevel")).removesuffix("\n"))
-        denylist = deny_patterns(root)
+        denylist = deny_patterns(root, args.require_denylist)
         found = False
         for name, mode, object_id in candidates(args, root):
             for number, rule, reason in inspect(root, name, mode, object_id, args.all, denylist):
@@ -264,6 +298,12 @@ def main():
                 print(f"{display}:{number}: {rule}: {reason}")
                 found = True
         return int(found)
+    except DenylistRequired:
+        print("guard: private deny list not found; the commit check will not run on built-in "
+              "rules alone. Set WRITING_PRIVATE to the private repo's location, or set "
+              "private_root in settings.local.toml (see examples/settings.example.toml) at "
+              "this repo's root or the main checkout's root.", file=sys.stderr)
+        return 2
     except (OSError, ValueError, re.error, subprocess.SubprocessError):
         print("guard: could not complete the check; verify Git state, paths, and settings",
               file=sys.stderr)

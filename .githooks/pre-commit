@@ -1,2 +1,2 @@
 #!/bin/sh
-exec scripts/guard --staged
+exec scripts/guard --staged --require-denylist
