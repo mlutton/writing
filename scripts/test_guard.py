@@ -10,6 +10,7 @@ import unittest
 
 GUARD = Path(__file__).resolve().with_name("guard")
 HOOK = GUARD.parent.parent / ".githooks/pre-commit"
+MESSAGE_HOOK = GUARD.parent.parent / ".githooks/commit-msg"
 
 
 class GuardTests(unittest.TestCase):
@@ -76,6 +77,12 @@ class GuardTests(unittest.TestCase):
         result = self.run_guard("README.md")
         self.assert_finding(result, "README.md", "email")
         self.assertNotIn(value, result.stdout)
+
+    def test_the_public_attribution_address_is_allowed_but_not_other_addresses_there(self):
+        self.write("README.md", "Co-Authored-By: Claude <noreply" + "@anthropic.com>\n")
+        self.assertEqual(self.run_guard("--all").returncode, 0)
+        self.write("README.md", "person" + "@anthropic.com\n")
+        self.assert_finding(self.run_guard("--all"), "README.md", "email")
 
     def test_credentials(self):
         for value in ("BEGIN RSA " + "PRIVATE KEY", "gh" + "p_" + "a" * 36,
@@ -468,6 +475,160 @@ class GuardTests(unittest.TestCase):
         result = self.run_guard("--staged")
         self.assert_finding(result, "README.md", "email")
         self.assertNotIn("docs/untracked.md", result.stdout)
+
+    def text_file(self, content, name="message.txt"):
+        path = self.workspace / name
+        path.write_text(content, encoding="utf-8")
+        return path
+
+    def test_text_mode_clean_and_each_rule_kind(self):
+        self.make_denylist()
+        self.env["WRITING_PRIVATE"] = str(self.workspace / "private")
+        clean = self.text_file("Fixes a typo.\nSee person@example.com\n")
+        result = self.run_guard("--text", str(clean))
+        self.assertEqual((result.returncode, result.stdout, result.stderr), (0, "", ""))
+        cases = {
+            "home-path": "/" + "home/sample/note",
+            "private-ip": "192" + ".168.0.1",
+            "email": "person" + "@sample.invalid",
+            "credential": "gh" + "p_" + "a" * 36,
+            "denylist": "a confidential sample term",
+            "denylist ": "internal" + " only",
+        }
+        for rule, value in cases.items():
+            with self.subTest(rule=rule):
+                path = self.text_file(f"first\nhas {value} here\n")
+                result = self.run_guard("--text", str(path))
+                self.assertEqual(result.returncode, 1, result.stderr)
+                self.assertEqual(result.stdout, f"{path}:2: {rule.strip()}: "
+                                 + ("restricted term" if rule.startswith("denylist")
+                                    else "restricted content") + "\n")
+                self.assertNotIn(value, result.stdout + result.stderr)
+
+    def test_text_mode_reads_stdin_and_several_files(self):
+        self.make_denylist()
+        self.env["WRITING_PRIVATE"] = str(self.workspace / "private")
+        email = "person" + "@sample.invalid"
+        for args in (("--text",), ("--text", "-")):
+            with self.subTest(args=args):
+                result = subprocess.run(
+                    [sys.executable, "scripts/guard", *args], cwd=self.repo, env=self.env,
+                    input=f"ok\n{email}\n", capture_output=True, text=True)
+                self.assertEqual(result.stdout, "<stdin>:2: email: restricted content\n")
+                self.assertEqual(result.returncode, 1)
+        first, second = self.text_file("ok\n", "a.txt"), self.text_file(f"{email}\n", "b.txt")
+        result = self.run_guard("--text", str(first), str(second))
+        self.assertEqual(result.stdout, f"{second}:1: email: restricted content\n")
+
+    def test_text_mode_fails_closed_without_a_usable_list(self):
+        message = self.text_file("Clean.\n")
+        result = self.run_guard("--text", str(message))
+        self.assertEqual((result.returncode, result.stdout), (2, ""))
+        self.assertIn("no private deny list is configured", result.stderr)
+        self.env["WRITING_PRIVATE"] = str(self.workspace / "absent")
+        self.assertEqual(self.run_guard("--text", str(message)).returncode, 2)
+        private = self.make_denylist(words="# only a comment\n\n")
+        self.env["WRITING_PRIVATE"] = str(private)
+        result = self.run_guard("--text", str(message))
+        self.assertEqual(result.returncode, 2)
+        self.assertIn("has no terms", result.stderr)
+        denylist = private / "settings/guard-denylist.txt"
+        denylist.unlink()
+        denylist.mkdir()
+        result = self.run_guard("--text", str(message))
+        self.assertEqual(result.returncode, 2)
+        self.assertIn("unreadable", result.stderr)
+
+    def test_text_mode_skips_path_and_binary_rules_but_not_undecodable_text(self):
+        self.make_denylist()
+        self.env["WRITING_PRIVATE"] = str(self.workspace / "private")
+        outside = self.text_file("Clean.\n", "personas-draft.md")
+        self.assertEqual(self.run_guard("--text", str(outside)).returncode, 0)
+        self.assertEqual(self.run_guard("--all").returncode, 0)
+        binary = self.workspace / "blob.bin"
+        binary.write_bytes(b"\0\xff")
+        result = self.run_guard("--text", str(binary))
+        self.assertEqual(result.stdout, f"{binary}:1: binary: text could not be decoded\n")
+        big = self.text_file("x" * (1024 * 1024 + 1), "big.txt")
+        self.assertEqual(self.run_guard("--text", str(big)).returncode, 2)
+        self.assertEqual(self.run_guard("--text", str(self.workspace / "nope")).returncode, 2)
+
+    def test_text_mode_honours_inline_exemption(self):
+        self.make_denylist()
+        self.env["WRITING_PRIVATE"] = str(self.workspace / "private")
+        email = "person" + "@sample.invalid"
+        path = self.text_file(f"{email} guard: allow email\n")
+        self.assertEqual(self.run_guard("--text", str(path)).returncode, 0)
+
+    def test_text_mode_rejects_other_modes(self):
+        self.make_denylist()
+        self.env["WRITING_PRIVATE"] = str(self.workspace / "private")
+        for flag in ("--staged", "--all"):
+            with self.subTest(flag=flag):
+                result = self.run_guard("--text", flag)
+                self.assertEqual(result.returncode, 2)
+                self.assertIn("not allowed with", result.stderr)
+
+    def hook_repo(self):
+        self.make_denylist("private", "a confidential sample term\n")
+        self.env["WRITING_PRIVATE"] = str(self.workspace / "private")
+        self.write(".githooks/commit-msg", MESSAGE_HOOK.read_text(encoding="utf-8"))
+        (self.repo / ".githooks/commit-msg").chmod(0o755)
+        (self.repo / "scripts/guard").chmod(0o755)
+        self.git("config", "core.hooksPath", ".githooks")
+        self.git("config", "user.name", "t")
+        self.git("config", "user.email", "t@example.com")
+        self.git("add", ".")
+        self.env["GIT_EDITOR"] = "true"
+
+    def commit(self, *args):
+        return subprocess.run(["git", "commit", "-q", "--allow-empty", *args], cwd=self.repo,
+                              env=self.env, capture_output=True, text=True)
+
+    def test_commit_msg_hook_blocks_a_listed_term_and_allows_clean_text(self):
+        self.hook_repo()
+        result = self.commit("-m", "Fix a typo")
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        result = self.commit("-m", "Subject\n\nA confidential sample term here")
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("COMMIT_EDITMSG:3: denylist: restricted term", result.stdout + result.stderr)
+        self.assertNotIn("confidential", result.stdout + result.stderr)
+        # With -m git keeps comment lines, so they are checked.
+        result = self.commit("-m", "Subject\n\n# a confidential sample term")
+        self.assertNotEqual(result.returncode, 0)
+
+    def test_commit_msg_hook_fails_closed_without_a_list(self):
+        self.hook_repo()
+        del self.env["WRITING_PRIVATE"]
+        result = self.commit("-m", "Clean")
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("no private deny list is configured", result.stdout + result.stderr)
+
+    def test_commit_msg_hook_ignores_comment_lines_the_editor_template_strips(self):
+        self.hook_repo()
+        editor = self.workspace / "editor.sh"
+        # Put a clean subject and a comment with a listed term above the template, and
+        # a listed term below its scissors line; git ignores both of the latter.
+        editor.write_text(
+            "#!/bin/sh\n{ printf 'Clean subject\\n# a confidential sample term\\n'; cat \"$1\";"
+            " printf 'a confidential sample term\\n'; } > \"$1.new\" && mv \"$1.new\" \"$1\"\n",
+            encoding="utf-8")
+        editor.chmod(0o755)
+        self.env["GIT_EDITOR"] = str(editor)
+        result = self.commit("--edit")
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        # Under a cleanup that keeps comments, the same comment is checked.
+        self.git("config", "commit.cleanup", "whitespace")
+        result = self.commit("--edit")
+        self.assertNotEqual(result.returncode, 0)
+
+    def test_commit_msg_hook_passes_text_and_the_installer_enables_it(self):
+        hook = MESSAGE_HOOK.read_text(encoding="utf-8")
+        self.assertIn("scripts/guard --text", hook)
+        self.assertNotIn("--staged", hook)
+        self.assertTrue(os.access(MESSAGE_HOOK, os.X_OK))
+        installer = (GUARD.parent / "install-hooks").read_text(encoding="utf-8")
+        self.assertIn(".githooks/commit-msg", installer)
 
 
 if __name__ == "__main__":
