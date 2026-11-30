@@ -51,7 +51,7 @@ def nul_records(data):
 
 
 def deny_terms(denylist):
-    for line in denylist.read_text(encoding="utf-8").splitlines():
+    for line in denylist.read_text(encoding="utf-8-sig").splitlines():
         term = line.strip()
         if term and not term.startswith("#"):
             yield term

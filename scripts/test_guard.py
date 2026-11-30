@@ -356,6 +356,16 @@ class GuardTests(unittest.TestCase):
         self.assertIn("README.md:1: denylist: ", result.stdout)
         self.assertNotIn("README.md:2:", result.stdout)
 
+    def test_list_with_a_byte_order_mark_still_catches_its_first_term(self):
+        private = self.make_denylist("private", "")
+        (private / "settings/guard-denylist.txt").write_bytes(
+            b"\xef\xbb\xbfa confidential sample term\n")
+        self.env["WRITING_PRIVATE"] = str(private)
+        self.write("README.md", "A confidential sample term\n")
+        for args in (("--all",), ("--all", "--require-denylist")):
+            with self.subTest(args=args):
+                self.assert_finding(self.run_guard(*args), "README.md", "denylist")
+
     def test_real_pre_commit_hook_in_a_linked_worktree(self):
         self.make_denylist("private", "a confidential sample term\n")
         self.write("settings.local.toml", 'private_root = "../private"\n')
@@ -380,6 +390,13 @@ class GuardTests(unittest.TestCase):
         result = commit("listed term")
         self.assertNotEqual(result.returncode, 0)
         self.assertIn("README.md:1: denylist: ", result.stdout + result.stderr)
+        # With nothing configured anywhere the hook must fail, not run weaker.
+        (self.repo / "settings.local.toml").unlink()
+        (linked / "README.md").write_text("Clean text again.\n", encoding="utf-8")
+        subprocess.run(["git", "add", "README.md"], cwd=linked, env=self.env, check=True)
+        result = commit("nothing configured")
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("no private deny list is configured", result.stdout + result.stderr)
 
     def test_denylist_hit_never_prints_the_term(self):
         listed = self.workspace / "ci-denylist.txt"
