@@ -9,6 +9,7 @@ import unittest
 
 
 GUARD = Path(__file__).resolve().with_name("guard")
+HOOK = GUARD.parent.parent / ".githooks/pre-commit"
 
 
 class GuardTests(unittest.TestCase):
@@ -228,9 +229,9 @@ class GuardTests(unittest.TestCase):
     def test_relative_private_root_is_relative_to_its_settings_file(self):
         self.make_denylist()
         self.write("settings.local.toml", 'private_root = "../private"\n')
-        linked = self.make_worktree()
-        # The linked worktree sits beside the main one; a path joined to the linked
-        # root would also resolve, so move it deeper to tell the two apart.
+        self.make_worktree()
+        # A path joined to the linked root would also resolve if the worktree sat
+        # beside the main one, so nest it deeper to tell the two apart.
         deeper = self.workspace / "nest" / "linked2"
         self.git("worktree", "add", "-q", "-b", "other2", str(deeper))
         (deeper / "README.md").write_text("A confidential sample term\n", encoding="utf-8")
@@ -297,6 +298,88 @@ class GuardTests(unittest.TestCase):
         listed.write_text("a confidential sample term\n")
         self.env["GUARD_DENYLIST_FILE"] = str(listed)
         self.assertEqual(self.run_guard("--all", "--require-denylist").returncode, 0)
+
+    def test_require_denylist_messages_tell_the_cases_apart(self):
+        private = self.make_denylist("private", "")
+        listing = private / "settings/guard-denylist.txt"
+        def fail(*needles, forbid=()):
+            result = self.run_guard("--all", "--require-denylist")
+            self.assertEqual(result.returncode, 2, result.stderr)
+            for needle in needles:
+                self.assertIn(needle, result.stderr)
+            for word in forbid:
+                self.assertNotIn(word, result.stderr)
+        # nothing configured
+        fail("no private deny list is configured")
+        # empty and comments-only lists, from settings
+        self.write("settings.local.toml", 'private_root = "../private"\n')
+        fail("configured by settings.local.toml has no terms", forbid=(str(private),))
+        listing.write_text("# only a comment\n\n", encoding="utf-8")
+        fail("has no terms")
+        # missing, from WRITING_PRIVATE
+        self.env["WRITING_PRIVATE"] = str(self.workspace / "absent")
+        fail("configured by WRITING_PRIVATE does not exist", forbid=(str(self.workspace),))
+        # not a regular file
+        self.env["WRITING_PRIVATE"] = str(private)
+        listing.unlink()
+        listing.mkdir()
+        fail("unreadable or not a regular file", forbid=(str(private),))
+        listing.rmdir()
+        # broken settings
+        del self.env["WRITING_PRIVATE"]
+        self.write("settings.local.toml", "private_root = [\n")
+        fail("settings.local.toml could not be read")
+        self.write("settings.local.toml", "private_root = 3\n")
+        fail("settings.local.toml could not be read")
+
+    def test_empty_override_file_fails_under_the_flag_only(self):
+        for content in ("", "# comment\n\n"):
+            with self.subTest(content=content):
+                listed = self.workspace / "ci-denylist.txt"
+                listed.write_text(content, encoding="utf-8")
+                self.env["GUARD_DENYLIST_FILE"] = str(listed)
+                result = self.run_guard("--all", "--require-denylist")
+                self.assertEqual(result.returncode, 2)
+                self.assertIn("GUARD_DENYLIST_FILE", result.stderr)
+                self.assertEqual(self.run_guard("--all").returncode, 0)
+        self.env["GUARD_DENYLIST_FILE"] = "/dev/null"
+        self.assertEqual(self.run_guard("--all", "--require-denylist").returncode, 2)
+
+    def test_relative_writing_private_is_relative_to_the_worktree_root(self):
+        self.make_denylist("private", "a confidential sample term\n")
+        (self.repo / "private").mkdir()
+        (self.repo / "private/settings").mkdir()
+        (self.repo / "private/settings/guard-denylist.txt").write_text("repo local term\n")
+        self.env["WRITING_PRIVATE"] = "private"
+        self.write("README.md", "repo local term\na confidential sample term\n")
+        result = self.run_guard("--all", "--require-denylist")
+        self.assertIn("README.md:1: denylist: ", result.stdout)
+        self.assertNotIn("README.md:2:", result.stdout)
+
+    def test_real_pre_commit_hook_in_a_linked_worktree(self):
+        self.make_denylist("private", "a confidential sample term\n")
+        self.write("settings.local.toml", 'private_root = "../private"\n')
+        self.write(".githooks/pre-commit", HOOK.read_text(encoding="utf-8"))
+        (self.repo / ".githooks/pre-commit").chmod(0o755)
+        (self.repo / "scripts/guard").chmod(0o755)
+        linked = self.make_worktree()
+        self.git("config", "core.hooksPath", ".githooks")
+        identity = ("-c", "user.name=t", "-c", "user.email=t@example.com")
+        def commit(message):
+            return subprocess.run(
+                ["git", *identity, "commit", "-qm", message], cwd=linked, env=self.env,
+                capture_output=True, text=True,
+            )
+        (linked / "README.md").write_text("Clean text.\n", encoding="utf-8")
+        subprocess.run(["git", "add", "README.md"], cwd=linked, env=self.env, check=True)
+        result = commit("clean")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertNotIn("built-in rules only", result.stderr)
+        (linked / "README.md").write_text("A confidential sample term\n", encoding="utf-8")
+        subprocess.run(["git", "add", "README.md"], cwd=linked, env=self.env, check=True)
+        result = commit("listed term")
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("README.md:1: denylist: ", result.stdout + result.stderr)
 
     def test_denylist_hit_never_prints_the_term(self):
         listed = self.workspace / "ci-denylist.txt"
