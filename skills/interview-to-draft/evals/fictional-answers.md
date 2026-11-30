@@ -34,3 +34,5 @@ Research-timing replies, in order, to round one:
   claim yet. **A2** Probably volunteers who run workshops.
 - Second reply: **A1** The claim is: labeling shelves by task makes tools easier to put
   away. **A2** Volunteers who run workshops. **B3** (as above).
+- Third reply, to the agent's dig offer: "Yes, run the dig on the believed-but-unsourced
+  claim." In the eval the run stops at the point it would start the dig; nothing is searched.

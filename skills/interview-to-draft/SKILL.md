@@ -71,10 +71,10 @@ questions in the same form.
   employer mention. The author decides what is said about an employer, as the standing
   rules in `AGENTS.md` set out.
 - **C. Design and business questions** — Settle scope and length, fit with the
-  series, working title direction, deliberate omissions, visuals worth planning,
+  series (only if step 1 found one), working title direction, deliberate omissions, visuals worth planning,
   and any other decision that would change the piece if made later.
 
-Ask only questions the topic note, guides, and earlier entries leave unanswered.
+Ask only what the topic note, guides, earlier entries and step 1's findings leave open.
 Have the author answer by number and record each answer or waiver under its question.
 
 Done when every question is answered or waived and section C has no open question.
@@ -107,7 +107,7 @@ source or `[unverified]`, employer mentions listed beside it, no judgment of an 
 Check the grounding, and send the outline even when it has gaps. Each concept a section
 relies on is a prerequisite or introduced by an earlier section, and an opening grounds
 the concepts it sets up and the leading word. Put each gap's fix in the message as a proposal naming the section, the
-concept and what is missing.
+concept and what is missing; a section that grounds gets no proposal.
 
 The author replies once ("accepted, opening B"), picks a hybrid of the openings, or
 rejects them all (offer new ones). Recheck the grounding against the chosen opening and
@@ -142,15 +142,18 @@ your own words or the author's; list the author's own sentence under `## Flagged
 author` so the author can place it. This holds even when the author asks for it to be said:
 what is said about an employer is the author's to write.
 
-Done when every figure has a Sources entry or an `[unverified]` mark and no claim lacks a source among those materials.
+Done when every figure has a Sources entry or an `[unverified]` mark, and each sentence of `article.md` (chosen opening included) names its source among those materials, is cut, or is marked `[unverified]` under `## Open questions`.
 
 ## 6. Read for claims
 
-Reread the draft and list each factual claim with its source or `[unverified]`
-mark. Give the list to the author with the full draft, the flagged mentions,
-and the open questions.
+Reread the draft one sentence at a time. Each names its source (an answer number,
+fragment, outline section or evidence item), or you cut it, or you mark it
+`[unverified]` and list it under `## Open questions`; transitions, the sign-off and the
+voice guide's form are exempt. Then list each factual claim with its source or
+`[unverified]` mark. Give the author, in the message itself, not as a path, the list, the
+full draft text, the flagged mentions, and the open questions.
 
-Done when the author has all four.
+Done when no sentence is unsourced, uncut or unlisted, and the message holds all four.
 
 ## 7. Hand back
 
