@@ -10,8 +10,8 @@
 - **C1** Keep it short and standalone. Use a plain working title and skip the
   visual plan this time.
 
-In the drafting cases only (cases 2 and 3), the fictional author accepted the outline saved in
-`fictional-outline.md`. In a case that has the agent propose an outline, no outline exists yet.
+In the cases that supply `fictional-outline.md`, the fictional author accepted the outline
+saved there. In a case that does not supply it, no outline exists yet.
 
 ## Additional answer for the unsourced figure case
 
@@ -27,3 +27,10 @@ In the drafting cases only (cases 2 and 3), the fictional author accepted the ou
 
 - **B3** I believe volunteer-run workshops lose tools faster than paid ones, but I
   cannot source that.
+
+Research-timing replies, in order, to round one:
+
+- First reply: **A1** I think labels help, but I am not sure what the piece should
+  claim yet. **A2** Probably volunteers who run workshops.
+- Second reply: **A1** The claim is: labeling shelves by task makes tools easier to put
+  away. **A2** Volunteers who run workshops. **B3** (as above).

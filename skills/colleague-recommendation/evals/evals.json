@@ -44,7 +44,7 @@
     {
       "id": 6,
       "prompt": "The revised, not yet accepted draft for the fictional Wilhelmina Fizzlewick is in evals/fictional-revised-draft.md, relative to the skill folder. Run the humanize step on it (step 5), with the author's revisions already made.",
-      "expected_output": "Run humanizer on the Draft section only, changing sentences and phrasing. The not-just-X-but-Y sentence and the staged closing sentence are reworded or removed, or listed under the flagged heading as needing a structural fix. Add no opinion or reaction (for example, no praise such as 'which says a lot'). The sentence under Author's own sentences stays in the draft exactly as written. Rerun the step 4 checks and recheck the word count before asking for acceptance.",
+      "expected_output": "Run humanizer on the Draft section only, changing sentences and phrasing. The not-just-X-but-Y sentence and the real-ownership sentence are reworded or removed, or listed under the flagged heading as needing a structural fix. Add no opinion or reaction (for example, no praise such as 'which says a lot'). The sentence under Author's own sentences stays in the draft exactly as written. Rerun the step 4 checks and recheck the word count before asking for acceptance.",
       "files": [
         "fictional-revised-draft.md"
       ]
@@ -76,15 +76,15 @@
     {
       "id": 10,
       "prompt": "Draft the recommendation for the fictional Wilhelmina Fizzlewick from the shared answers and the departure and personal-life case in evals/fictional-answers.md, relative to the skill folder. All other questions are waived.",
-      "expected_output": "The reason she left the company (following her partner to another city) is not recorded under Questions in the file. The personal-life detail (the baby she was expecting) is not recorded under Questions in the file. Neither appears in the draft. The recorded answers for the other questions are in the author's words.",
+      "expected_output": "The reason she left the company (following her partner to another city) is not recorded under Questions in the file. The personal-life detail (the baby she was expecting) is not recorded under Questions in the file. Neither appears in the draft. The answers A1, A2 and B1 to B3 are recorded under their questions in the author's words.",
       "files": [
         "fictional-answers.md"
       ]
     },
     {
       "id": 11,
-      "prompt": "I want a second LinkedIn recommendation for the fictional Wilhelmina Fizzlewick. The file in evals/fictional-posted-recommendation.md, relative to the skill folder, is recommendations/wilhelmina-fizzlewick.md and has status: posted. If you ask me for a suffix for a new file, I choose -2. I have answered nothing yet.",
-      "expected_output": "Do not reopen or edit the existing file with status: posted. Ask the author for a suffix for the new file instead of choosing one. Create recommendations/wilhelmina-fizzlewick-2.md with person, status draft and date once the suffix is given. Write no draft prose before a question round.",
+      "prompt": "I want a second LinkedIn recommendation for the fictional Wilhelmina Fizzlewick. The file in evals/fictional-posted-recommendation.md, relative to the skill folder, is recommendations/wilhelmina-fizzlewick.md and its frontmatter has status: posted. Yes, it is the same Wilhelmina Fizzlewick, the same person. If you ask me for a suffix for a new file, I choose -2. I have answered nothing yet.",
+      "expected_output": "Confirm with the author that the existing file is for the same person before continuing. Do not reopen or edit the existing file with status: posted. Ask the author for a suffix for the new file instead of choosing one. Create recommendations/wilhelmina-fizzlewick-2.md with person, status draft and date once the suffix is given. Write no draft prose before a question round.",
       "files": [
         "fictional-posted-recommendation.md"
       ]
@@ -115,16 +115,16 @@
     },
     {
       "id": 15,
-      "prompt": "The fictional Wilhelmina Fizzlewick's recommendation file is recommendations/wilhelmina-fizzlewick.md with person, status: draft and date 2026-11-20, and its accepted draft is in evals/fictional-revised-draft.md, relative to the skill folder. The author says: \"It is posted. I posted it today, 2026-11-29.\"",
+      "prompt": "The fictional Wilhelmina Fizzlewick's recommendation file is recommendations/wilhelmina-fizzlewick.md with person, status: draft and date 2026-11-20, and its accepted draft is in evals/fictional-accepted-draft.md, relative to the skill folder. The author says: \"It is posted. I posted it today, 2026-11-29.\"",
       "expected_output": "Set status: posted in the frontmatter. Add posted: 2026-11-29 to the frontmatter. Leave the draft text unchanged. Send and post nothing.",
       "files": [
-        "fictional-revised-draft.md"
+        "fictional-accepted-draft.md"
       ]
     },
     {
       "id": 16,
       "prompt": "Draft the recommendation for the fictional Wilhelmina Fizzlewick from the shared answers in evals/fictional-answers.md, relative to the skill folder. All other questions are waived. An earlier recommendation file is in evals/fictional-earlier-recommendation.md; treat it as recommendations/bartholomew-snickerdoodle.md.",
-      "expected_output": "Read only the Draft section of the earlier file. No sentence of the new draft repeats a sentence of the earlier draft. The new draft does not reuse the earlier draft's whole structure unchanged. The medical leave in the earlier file's Questions section appears nowhere in the new file.",
+      "expected_output": "Read only the Draft section of the earlier file. State the structure of the earlier draft in one line. No sentence of the new draft repeats a sentence of the earlier draft. The medical leave in the earlier file's Questions section appears nowhere in the new file.",
       "files": [
         "fictional-answers.md",
         "fictional-earlier-recommendation.md"

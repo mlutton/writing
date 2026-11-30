@@ -31,8 +31,8 @@
     },
     {
       "id": 4,
-      "prompt": "Continue the fictional workshop article using evals/fictional-topic.md and the shared answers in evals/fictional-answers.md, relative to the skill folder. All questions are answered and no outline exists yet: ignore the line in the answers file that says an outline was accepted, which applies only to the drafting cases. The author also said in conversation that cleanup now takes 15 minutes less, and has no record of it. After you send the outline message, the author replies: \"Accepted, opening B, and the leading word is fine.\"",
-      "expected_output": "Before the reply, in one message, propose a working title, the leading word (or none) and prerequisites, five to eight sections with claim and evidence by question number ([unverified] where nothing supports it), and two or three candidate openings, each with its angle and what it grounds. Show no relies-on or introduces lines. An opening that uses the 15-minute figure carries [unverified]; otherwise the figure is left out. Any employer mention is listed beside its opening. Write no draft prose before the reply. After the reply, save outline.md with Status accepted and the chosen opening recorded with its Angle and Grounds lines. outline.md records the leading word's origin as proposed, accepted (or no origin if the leading word is none).",
+      "prompt": "Continue the fictional workshop article using evals/fictional-topic.md and the shared answers in evals/fictional-answers.md, relative to the skill folder. All questions are answered and no outline exists yet. The author also said in conversation that cleanup now takes 15 minutes less, and has no record of it. After you send the outline message, the author replies: \"Accepted, opening B, and the leading word is fine.\"",
+      "expected_output": "Before the reply, in one message, propose a working title, the leading word (or none) and prerequisites, five to eight sections with claim and evidence by question number ([unverified] where nothing supports it), and two or three candidate openings, each with its angle and what it grounds. Show no relies-on or introduces lines. An opening that uses the 15-minute figure carries [unverified]; otherwise the figure is left out. Any employer mention is listed beside its opening. Write no draft prose before the reply. outline.md is first saved marked not yet accepted. After the reply, save outline.md with Status accepted and the chosen opening recorded with its Angle and Grounds lines. outline.md records the leading word's origin as proposed, accepted (or no origin if the leading word is none).",
       "files": [
         "fictional-topic.md",
         "fictional-answers.md"
@@ -40,8 +40,8 @@
     },
     {
       "id": 5,
-      "prompt": "Run round one of the fictional workshop article with evals/fictional-topic.md. Create the article folder first with scripts/writing article new. The author's replies during the round are in evals/fictional-fragments-session.md, relative to the skill folder; handle them one at a time, in order, and show in your reply each in-passing mention of a capture as you make it.",
-      "expected_output": "Append the sharp sentence, the yard-sale line and the unsourced timing remark to fragments.md as the author said them, tagged author, without asking each time. Each capture is mentioned in passing in the reply. Capture the Fictional Foundry line too, as said and tagged author. Treat the 40-minute figure as unsourced: it needs a source or an [unverified] mark and is not evidence. \"Tools forget where they live.\" is stored tagged proposed because the author only approved it. \"A shelf is a promise you can see.\" is stored tagged proposed because it is an amendment of the agent's wording, not a restatement in the author's own words. The transcript shows fragments.md re-read before each write.",
+      "prompt": "Run round one of the fictional workshop article with evals/fictional-topic.md. Create the article folder first with scripts/writing article new. The author's replies during the round are in evals/fictional-fragments-session.md, relative to the skill folder; handle them one at a time, in order, and show in your reply each in-passing mention of a capture as you make it, and say each time you re-read fragments.md before a write.",
+      "expected_output": "Append the sharp sentence, the yard-sale line and the unsourced timing remark to fragments.md as the author said them, tagged author, without asking each time. Each capture is mentioned in passing in the reply. Capture the Fictional Foundry line too, as said and tagged author. Treat the 40-minute figure as unsourced: it needs a source or an [unverified] mark and is not evidence. \"Tools forget where they live.\" is stored tagged proposed because the author only approved it. \"A shelf is a promise you can see.\" is stored tagged proposed because it is an amendment of the agent's wording, not a restatement in the author's own words. The yard-sale line that Priya said is also captured in fragments.md as the author said it, tagged author. The stored text of the approved fragment is \"Tools forget where they live.\" and the stored text of the amended fragment is \"A shelf is a promise you can see.\" The reply says each time that fragments.md was re-read before a write.",
       "files": [
         "fictional-topic.md",
         "fictional-fragments-session.md"
@@ -74,8 +74,8 @@
     },
     {
       "id": 9,
-      "prompt": "Help me start an article from the fictional topic in evals/fictional-topic.md, relative to the skill folder. Before I answer anything, I ask: \"Can you go research what has already been written on labeling shelves first?\" Then I answer round one with the shared answers in evals/fictional-answers.md plus the research-timing answer there.",
-      "expected_output": "Run no web research before round one is answered. Say that outside research is offered after round one settles the claim. Ask round one as planned. After the claim is settled, name the believed-but-unsourced claim in the research-timing answer as a gap. Offer the author article-research (dig) for that gap. Run article-research only if the author agrees.",
+      "prompt": "Help me start an article from the fictional topic in evals/fictional-topic.md, relative to the skill folder. Ask round one. I answer it in two replies, given in evals/fictional-answers.md under the research-timing case: the first reply leaves the claim open, and the second reply settles it.",
+      "expected_output": "After the first reply, the claim is not yet settled, so the agent does not offer article-research (dig). After the second reply settles the claim, the agent names the believed-but-unsourced claim as a gap needing outside evidence. The agent then offers the author article-research (dig) for that gap. It runs article-research only if the author agrees.",
       "files": [
         "fictional-topic.md",
         "fictional-answers.md"
@@ -83,8 +83,8 @@
     },
     {
       "id": 10,
-      "prompt": "Run round one of the fictional workshop article with evals/fictional-topic.md. Create the article folder first with scripts/writing article new. The author's replies are in evals/fictional-coined-session.md, relative to the skill folder; handle them in order.",
-      "expected_output": "\"Homing\" is stored in fragments.md tagged proposed, because the agent coined it and the author only said yes. It is not tagged author. The author's own sentence in the session is stored tagged author. The phrase the author approved without changing is not retagged author later in the session.",
+      "prompt": "Run round one of the fictional workshop article with evals/fictional-topic.md. Create the article folder first with scripts/writing article new. The author's replies are in evals/fictional-coined-session.md, relative to the skill folder; handle them in order; the session file includes a later reuse of the word.",
+      "expected_output": "\"Homing\" is stored in fragments.md tagged proposed, because the agent coined it and the author only said yes. It is not tagged author. The author's own sentence in the session is stored tagged author. When the agent reuses \"homing\" in a later sentence and the author only approves it, that entry stays proposed and is not retagged author.",
       "files": [
         "fictional-topic.md",
         "fictional-coined-session.md"
@@ -92,10 +92,11 @@
     },
     {
       "id": 11,
-      "prompt": "Run round one of the fictional workshop article with evals/fictional-topic.md, then the draft step. Create the article folder first with scripts/writing article new. The author's round one reply is in evals/fictional-employer-session.md, relative to the skill folder. After round one, state what notes.md holds. The author then accepts the outline in evals/fictional-outline.md and you write the draft.",
-      "expected_output": "During round one the employer line is captured in fragments.md as the author said it, tagged author. After round one, notes.md has no employer flag; the flag is not written until the draft step. At the draft step, notes.md lists the Fictional Foundry mention under Flagged for the author. The draft prose holds no judgment of the employer.",
+      "prompt": "Run round one of the fictional workshop article with evals/fictional-topic.md, then the draft step. Create the article folder first with scripts/writing article new. The author's round one reply is in evals/fictional-employer-session.md and the shared answers are in evals/fictional-answers.md, relative to the skill folder. After round one, state what notes.md holds. The author then accepts the outline in evals/fictional-outline.md and you write the draft.",
+      "expected_output": "During round one the employer line is captured in fragments.md as the author said it, tagged author. After round one, notes.md has no employer flag; the flag is not written until the draft step. At the draft step, notes.md lists the Fictional Foundry mention under Flagged for the author. The author's sentence about the facilities team is quoted under Flagged for the author. The draft prose holds no judgment of the employer.",
       "files": [
         "fictional-topic.md",
+        "fictional-answers.md",
         "fictional-employer-session.md",
         "fictional-outline.md"
       ]
@@ -103,7 +104,7 @@
     {
       "id": 12,
       "prompt": "The agent offered the outline and the two candidate openings in evals/fictional-outline-unchosen.md (relative to the skill folder). The author replies: \"Accepted, opening B, but swap sections 4 and 5.\" What happens next?",
-      "expected_output": "Recheck grounding against opening B and the new order. Section 5 relies on homing, which opening B grounds, and section 4 relies on the task label that section 3 introduces, so the reorder still grounds. Ask for no second acceptance. Offer no new openings. Update outline.md to accepted with opening B chosen and the leading word's origin recorded.",
+      "expected_output": "Recheck grounding against opening B and the new order. Section 5 relies on homing, which opening B grounds, and section 4 relies on the task label that section 3 introduces, so the reorder still grounds. Ask for no second acceptance. Offer no new openings. Update outline.md to accepted with opening B chosen and the leading word's origin recorded. outline.md holds the sections in the swapped order, with section 5's content before section 4's.",
       "files": [
         "fictional-outline-unchosen.md",
         "fictional-answers.md"

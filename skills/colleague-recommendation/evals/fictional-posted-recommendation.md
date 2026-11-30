@@ -1,4 +1,4 @@
-<!-- Frontmatter of the per-person file is omitted here: the guard rejects it in this repo. It reads: person Wilhelmina Fizzlewick, status posted, date 2026-03-01, posted 2026-03-02. -->
+<!-- Frontmatter of the per-person file is omitted here: the guard rejects it in this repo. It reads: person Wilhelmina Fizzlewick, status posted, date 2026-03-01, posted 2026-03-02; treat it as the frontmatter of this file. -->
 
 ## Questions
 
