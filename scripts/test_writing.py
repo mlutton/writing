@@ -75,6 +75,112 @@ class WritingPathsTests(unittest.TestCase):
         self.assert_paths(self.run_paths(script=linked_script), self.private, "settings")
 
 
+class WritingWorktreeSettingsTests(unittest.TestCase):
+    def setUp(self):
+        temporary = tempfile.TemporaryDirectory()
+        self.addCleanup(temporary.cleanup)
+        self.workspace = Path(temporary.name).resolve()
+        self.main = self.workspace / "main"
+        self.main.mkdir()
+        self.git("init", "-q", cwd=self.main)
+        self.git("-c", "user.name=t", "-c", "user.email=t@example.com",
+                 "commit", "-q", "--allow-empty", "-m", "start", cwd=self.main)
+        (self.main / "scripts").mkdir()
+        shutil.copy2(SCRIPT, self.main / "scripts" / "writing")
+        self.linked = self.workspace / "linked"
+        self.git("worktree", "add", "-q", "-b", "other", str(self.linked), cwd=self.main)
+        # Linked worktree gets its own copy, as a checkout of the same commit would.
+        (self.linked / "scripts").mkdir()
+        shutil.copy2(SCRIPT, self.linked / "scripts" / "writing")
+        self.private = self.workspace / "private"
+        self.private.mkdir()
+        self.env = os.environ.copy()
+        self.env.pop("WRITING_PRIVATE", None)
+
+    def git(self, *args, cwd):
+        subprocess.run(["git", *args], cwd=cwd, check=True, capture_output=True)
+
+    def settings(self, root, location):
+        (root / "settings.local.toml").write_text(
+            f"private_root = {json.dumps(location)}\n", encoding="utf-8")
+
+    def paths(self, root, *args):
+        result = subprocess.run(
+            [str(root / "scripts" / "writing"), "paths", *args], cwd=self.workspace,
+            env=self.env, capture_output=True, text=True,
+        )
+        return result, json.loads(result.stdout) if result.stdout else None
+
+    def test_linked_worktree_uses_main_checkout_settings(self):
+        self.settings(self.main, "../private")
+        result, out = self.paths(self.linked, "--require-private")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(out["private_root"], str(self.private))
+        self.assertEqual(out["private_source"], "main-settings")
+
+    def test_relative_value_is_relative_to_the_file_holding_it(self):
+        elsewhere = self.workspace / "elsewhere"
+        (elsewhere / "private").mkdir(parents=True)
+        self.settings(self.main, "../elsewhere/private")
+        _, out = self.paths(self.linked)
+        self.assertEqual(out["private_root"], str(elsewhere / "private"))
+
+    def test_current_worktree_settings_win(self):
+        other = self.workspace / "other-private"
+        other.mkdir()
+        self.settings(self.main, "../private")
+        self.settings(self.linked, "../other-private")
+        _, out = self.paths(self.linked)
+        self.assertEqual(out["private_root"], str(other))
+        self.assertEqual(out["private_source"], "settings")
+
+    def test_environment_beats_both_settings_files(self):
+        self.settings(self.main, "../nowhere")
+        self.settings(self.linked, "../nowhere")
+        self.env["WRITING_PRIVATE"] = str(self.private)
+        _, out = self.paths(self.linked)
+        self.assertEqual(out["private_root"], str(self.private))
+        self.assertEqual(out["private_source"], "env")
+
+    def test_unreadable_current_settings_do_not_fall_back(self):
+        self.settings(self.main, "../private")
+        (self.linked / "settings.local.toml").write_text("private_root = [", encoding="utf-8")
+        result, out = self.paths(self.linked, "--require-private")
+        self.assertEqual(result.returncode, 3)
+
+    def test_main_checkout_without_settings_is_unconfigured(self):
+        result, out = self.paths(self.linked, "--require-private")
+        self.assertEqual(result.returncode, 3)
+
+    def test_main_checkout_still_uses_its_own_settings(self):
+        self.settings(self.main, "../private")
+        _, out = self.paths(self.main)
+        self.assertEqual(out["private_source"], "settings")
+
+    def test_git_environment_for_another_repository_is_ignored(self):
+        foreign = self.workspace / "foreign"
+        foreign.mkdir()
+        self.git("init", "-q", cwd=foreign)
+        (foreign / "foreign-private").mkdir()
+        self.settings(foreign, "foreign-private")
+        for key, value in (("GIT_DIR", foreign / ".git"), ("GIT_WORK_TREE", foreign)):
+            self.env[key] = str(value)
+        result, out = self.paths(self.linked, "--require-private")
+        self.assertEqual(result.returncode, 3)
+        self.settings(self.main, "../private")
+        _, out = self.paths(self.linked)
+        self.assertEqual(out["private_root"], str(self.private))
+        self.assertEqual(out["private_source"], "main-settings")
+
+    def test_copy_nested_in_another_repository_ignores_its_settings(self):
+        nested = self.main / "nested"
+        (nested / "scripts").mkdir(parents=True)
+        shutil.copy2(SCRIPT, nested / "scripts" / "writing")
+        self.settings(self.main, "../private")
+        result, out = self.paths(nested, "--require-private")
+        self.assertEqual(result.returncode, 3)
+
+
 class WritingCommandTests(unittest.TestCase):
     SUMMARY = (
         "This fictional article explains how clear labels help volunteers find shared materials "

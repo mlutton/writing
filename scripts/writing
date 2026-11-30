@@ -17,20 +17,55 @@ import tempfile
 import tomllib
 
 
+def settings_roots(public_root):
+    """Yield (directory, source): this root, then the main checkout's when it is a linked worktree.
+
+    Same lookup as scripts/guard; kept separate because the guard is not importable and its
+    failure handling differs. The main checkout is used only when public_root is itself a
+    git worktree root, so a copy of this tool nested in another repository never reads that
+    repository's settings.
+    """
+    yield public_root, "settings"
+    try:
+        local = subprocess.run(["git", "rev-parse", "--local-env-vars"], cwd=public_root,
+                               capture_output=True, text=True, check=True).stdout.split()
+        clean = {k: v for k, v in os.environ.items() if k not in local}
+        top, common = (
+            subprocess.run(["git", "rev-parse", flag], cwd=public_root, env=clean,
+                           capture_output=True, text=True, check=True).stdout.rstrip("\n")
+            for flag in ("--show-toplevel", "--git-common-dir")
+        )
+        main = (public_root / common).resolve().parent
+        if Path(top).resolve() == public_root.resolve() and main != public_root.resolve():
+            yield main, "main-settings"
+    except (OSError, subprocess.SubprocessError):
+        return
+
+
 def private_location(public_root):
+    """WRITING_PRIVATE, then private_root in settings.local.toml of this worktree, then of the
+    main checkout. A relative value is relative to the directory holding the file it came from
+    (WRITING_PRIVATE: to public_root)."""
     location = os.environ.get("WRITING_PRIVATE")
     source = "env"
+    base = public_root
     if location is None:
-        source = "settings"
-        try:
-            with (public_root / "settings.local.toml").open("rb") as file:
-                location = tomllib.load(file).get("private_root")
-        except (OSError, ValueError):
+        for base, source in settings_roots(public_root):
+            try:
+                with (base / "settings.local.toml").open("rb") as file:
+                    location = tomllib.load(file).get("private_root")
+            except FileNotFoundError:
+                continue
+            except (OSError, ValueError):
+                return None, None
+            if location is not None and location != "":
+                break
+        else:
             return None, None
     if not isinstance(location, str) or not location or "\0" in location:
         return None, None
     try:
-        return (public_root / Path(location).expanduser()).resolve(), source
+        return (base / Path(location).expanduser()).resolve(), source
     except (OSError, RuntimeError):
         return None, None
 
