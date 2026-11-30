@@ -1,8 +1,13 @@
 #!/bin/sh
-# Check the whole commit message file for restricted text, comment lines included. The
-# hook cannot see git's command-line options (--cleanup, -v, --no-verbose), and they decide
-# what git strips or truncates, so any rule here about what git drops can be defeated.
-# Checking every line is the sound choice; the editor template's status lines carry no
-# private text, so a false positive is rare and fails safe.
+# Check the whole commit message file for restricted text: comment lines, and with
+# commit.verbose the staged diff git adds below its scissors line. Git decides what it
+# strips or cuts from command-line flags (--cleanup, -v, --no-verbose) that a hook cannot
+# see, so any rule here about what git drops could be defeated. Checking every line is the
+# sound choice; at worst it is a false positive, which fails safe.
 set -eu
-exec scripts/guard --text "$1"
+scripts/guard --text "$1" || {
+    status=$?
+    echo "guard: the whole message file was checked; with commit.verbose that includes the" \
+         "staged diff, so git commit --no-verbose, -m or -F checks only the message." >&2
+    exit "$status"
+}
