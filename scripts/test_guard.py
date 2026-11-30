@@ -593,6 +593,7 @@ class GuardTests(unittest.TestCase):
         self.assertNotEqual(result.returncode, 0)
         self.assertIn("COMMIT_EDITMSG:3: denylist: restricted term", result.stdout + result.stderr)
         self.assertNotIn("confidential", result.stdout + result.stderr)
+        self.assertIn("the whole message file was checked", result.stderr)
         # With -m git keeps comment lines, so they are checked.
         result = self.commit("-m", "Subject\n\n# a confidential sample term")
         self.assertNotEqual(result.returncode, 0)
@@ -603,6 +604,7 @@ class GuardTests(unittest.TestCase):
         result = self.commit("-m", "Clean")
         self.assertNotEqual(result.returncode, 0)
         self.assertIn("no private deny list is configured", result.stdout + result.stderr)
+        self.assertNotIn("whole message file", result.stdout + result.stderr)
 
     def editor(self, body_before, body_after=""):
         script = self.workspace / "editor.sh"
