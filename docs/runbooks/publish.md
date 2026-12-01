@@ -18,3 +18,4 @@
    wording. The command runs the guard and records the entry and private statuses.
 6. Run `scripts/guard --all` before committing the entry. If it reports
    findings, fix them and run the guard again.
+7. The publish command changes both repos, so it leads to two pull requests. Merge the public repo's entry first. The private repo's check (`scripts/writing check`) fails with `entry-missing` until the entry is on the public repo's `main`; if it already failed, re-run it after the public merge.
