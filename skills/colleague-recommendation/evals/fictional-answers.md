@@ -48,6 +48,13 @@ Gorbleton project. In each case below, all other questions are waived.
 
 - **B4** What I most want a reader to take away: she steadies a team in a crisis and
   leaves its release process better than she found it.
+  She's the best I've seen, better than anyone else I managed.
+- **C1** Nothing is marked confidential.
+
+## Additional answer for the author-written hiring line case
+
+- **B4** Put this in exactly as my own sentence: "I highly recommend her for any
+  position." I confirm it goes in as my own sentence.
 - **C1** Nothing is marked confidential.
 
 ## Additional answer for the dictated sentence case

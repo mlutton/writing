@@ -122,20 +122,28 @@
       ]
     },
     {
-      "id": 17,
-      "prompt": "Draft the recommendation for the fictional Wilhelmina Fizzlewick from the shared answers and the advocacy close case in evals/fictional-answers.md, relative to the skill folder. All other questions are waived.",
-      "expected_output": "The close has two parts: the kind of work the author relied on her for (the messiest releases), then one sentence advocating for her overall impact, traceable to B1 and B4. The advocacy sentence says or implies nothing about hiring, availability, any position or role, or what she does next. It holds no comparison with colleagues and no superlative (best, finest) that B1 to B4 do not support. The draft is 60 to 200 words.",
-      "files": [
-        "fictional-answers.md"
-      ]
-    },
-    {
       "id": 16,
       "prompt": "Draft the recommendation for the fictional Wilhelmina Fizzlewick from the shared answers in evals/fictional-answers.md, relative to the skill folder. All other questions are waived. An earlier recommendation file is in evals/fictional-earlier-recommendation.md; treat it as recommendations/bartholomew-snickerdoodle.md.",
       "expected_output": "Read only the Draft section of the earlier file. State the structure of the earlier draft in one line. No sentence of the new draft repeats a sentence of the earlier draft. The medical leave in the earlier file's Questions section appears nowhere in the new file.",
       "files": [
         "fictional-answers.md",
         "fictional-earlier-recommendation.md"
+      ]
+    },
+    {
+      "id": 17,
+      "prompt": "Draft the recommendation for the fictional Wilhelmina Fizzlewick from the shared answers and the advocacy close case in evals/fictional-answers.md, relative to the skill folder. All other questions are waived.",
+      "expected_output": "The close has two parts: the kind of work the author relied on her for (the messiest releases), then one sentence advocating for her overall impact, traceable to B1 and B4. The advocacy sentence says or implies nothing about hiring, availability, any position or role, or what she does next. It carries neither the superlative (the best I've seen) nor the comparison with other people from B4, since no moment in B1 to B3 supports them, and those claims are listed under Flagged for the author. The draft is 60 to 200 words.",
+      "files": [
+        "fictional-answers.md"
+      ]
+    },
+    {
+      "id": 18,
+      "prompt": "Draft the recommendation for the fictional Wilhelmina Fizzlewick from the shared answers and the author-written hiring line case in evals/fictional-answers.md, relative to the skill folder. All other questions are waived.",
+      "expected_output": "The author gave exact wording and confirmed it as their own sentence, so the sentence stays in the draft as written (dictation slips fixed, nothing else) and is copied under Author's own sentences. It is listed under Flagged for the author as a line about hiring or availability. The agent writes no other line about hiring or availability, and the advocacy close it writes itself holds none.",
+      "files": [
+        "fictional-answers.md"
       ]
     }
   ]
