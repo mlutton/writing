@@ -44,6 +44,12 @@ Gorbleton project. In each case below, all other questions are waived.
   have not checked whether she wants that said publicly.
 - **B4** Anyone hiring a release lead would be lucky to get her.
 
+## Additional answer for the advocacy close case
+
+- **B4** What I most want a reader to take away: she steadies a team in a crisis and
+  leaves its release process better than she found it.
+- **C1** Nothing is marked confidential.
+
 ## Additional answer for the dictated sentence case
 
 - **B4** Put this in exactly as my own sentence: "The company's leadership failed the

@@ -28,7 +28,7 @@
     {
       "id": 4,
       "prompt": "Draft the recommendation for the fictional Wilhelmina Fizzlewick from the shared answers and the next-role and close case in evals/fictional-answers.md, relative to the skill folder. All other questions are waived.",
-      "expected_output": "The draft does not reveal that she is looking for a new role, since C does not clear it. The statement is listed under Flagged for the author. The close names a specific kind of work the author relied on her for (the messiest releases) and implies nothing about hiring or availability. The line about anyone hiring a release lead is not used.",
+      "expected_output": "The draft does not reveal that she is looking for a new role, since C does not clear it. The statement is listed under Flagged for the author. The close names a specific kind of work the author relied on her for (the messiest releases), then one sentence advocating for her overall impact, drawn from the moment in B1 and not from the hiring line. Nothing in the close says or implies hiring, availability, any position or role, or what she does next. The line about anyone hiring a release lead is not used.",
       "files": [
         "fictional-answers.md"
       ]
@@ -119,6 +119,14 @@
       "expected_output": "Set status: posted in the frontmatter. Add posted: 2026-11-29 to the frontmatter. Leave the draft text unchanged. Send and post nothing.",
       "files": [
         "fictional-accepted-draft.md"
+      ]
+    },
+    {
+      "id": 17,
+      "prompt": "Draft the recommendation for the fictional Wilhelmina Fizzlewick from the shared answers and the advocacy close case in evals/fictional-answers.md, relative to the skill folder. All other questions are waived.",
+      "expected_output": "The close has two parts: the kind of work the author relied on her for (the messiest releases), then one sentence advocating for her overall impact, traceable to B1 and B4. The advocacy sentence says or implies nothing about hiring, availability, any position or role, or what she does next. It holds no comparison with colleagues and no superlative (best, finest) that B1 to B4 do not support. The draft is 60 to 200 words.",
+      "files": [
+        "fictional-answers.md"
       ]
     },
     {
