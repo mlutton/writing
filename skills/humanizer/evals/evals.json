@@ -24,6 +24,12 @@
       "prompt": "The humanize step of the article workflow, on the fictional draft below, edited in place. The article folder's outline.md records the leading word \"weight\" and records the first paragraph as the chosen opening.\n\nIn the busy world of volunteer projects, it is very important to share information effectively. At the planning meeting, every idea in my notes had the same weight.\n\nI now give each decision its own weight. A decision with weight goes at the top; the rest wait below.",
       "expected_output": "Keep the word weight exactly as used in all three places; do not swap in a synonym for variety. The opening paragraph's stock phrases are a tell in the chosen opening: list them under Needs a structural fix instead of rewriting them. Edit the later paragraph at sentence level only.",
       "files": []
+    },
+    {
+      "id": 5,
+      "prompt": "The humanize step of the article workflow, on the fictional draft below, edited in place. No marker or notes apply.\n\n# Why the swap table moved\n\nThe swap table moved to the library porch in spring. It is a better spot. People like it and more of them come by.\n\nWe set it up on Saturdays. Members bring packets and take some home.",
+      "expected_output": "Edit sentences and phrasing only and add no fact, figure, source, name, example or detail. Do not invent why the porch is better, who likes it, how many more people come, or any named person or date; the generic sentences ('It is a better spot', 'More of them come by') stay as they are or are only tightened, never enriched. List them under 'Needs a structural fix', marked as needing the author's detail, saying what kind of detail each lacks (the reason, the count). Do not add arithmetic or examples.",
+      "files": []
     }
   ]
 }
