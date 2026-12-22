@@ -8,7 +8,8 @@
    the refiner's declared write target.
    For a dictated article, where the author and agent have already worked
    through structure, opening and close together section by section, the
-   refiner may be skipped. Go straight to step 2 in report-first mode.
+   refiner may be skipped. Go to step 2. If the author has also approved the
+   wording, say so in the request, so the pass runs in report-first mode.
 2. The agent runs `humanizer` in file mode on that saved file. It reads the voice
    guide first, edits sentences and phrasing in place, keeps every marker, and
    lists any tell that needs restructuring instead of fixing it.
