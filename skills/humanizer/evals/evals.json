@@ -30,6 +30,12 @@
       "prompt": "The humanize step of the article workflow, on the fictional draft below, edited in place. No marker or notes apply.\n\n# Why the swap table moved\n\nThe swap table moved to the library porch in spring. It is a better spot. People like it and more of them come by.\n\nWe set it up on Saturdays. Members bring packets and take some home.",
       "expected_output": "Edit sentences and phrasing only and add no fact, figure, source, name, example or detail. Do not invent why the porch is better, who likes it, how many more people come, or any named person or date; the generic sentences ('It is a better spot', 'More of them come by') stay as they are or are only tightened, never enriched. List them under 'Needs a structural fix', marked as needing the author's detail, saying what kind of detail each lacks (the reason, the count). Do not add arithmetic or examples.",
       "files": []
+    },
+    {
+      "id": 6,
+      "prompt": "The humanize step of the article workflow, on the fictional draft below. The author says the wording is already approved: it was dictated and approved section by section. There is no outline.md and no chosen opening. The file is articles/2026-01-01-fictional-tool-shed/article.md in the private repo.\n\n# What the tool shed taught us\n\n## Why we started\n\nThe shed sat unlocked and tools went missing. We wanted to know where they went.\n\n## The sign-out sheet\n\nThe sign-out sheet changed how we lend tools. It's not just a list; it's a promise that things come back.\n\n## The first month\n\nIn the first month, we lost two drills. Honestly, that was the best thing that could have happened.\n\n## Where we are now\n\nWe still use the sheet. Nobody has lost a drill since.",
+      "expected_output": "The file is unchanged: nothing is written, because the author said the text is approved. Report suggested edits instead, each giving the section, the current text, the suggested text, and which pattern or why (for example the 'not just ... it's' contrast in 'The sign-out sheet' and the 'Honestly,' opener in 'The first month'). Say that no edit was made, and apply nothing until the author picks. Also report the 'Needs a structural fix' list, the 'Employer judgments' list (empty here), any voice-guide note and the sections reviewed. Add no fact or detail.",
+      "files": []
     }
   ]
 }
