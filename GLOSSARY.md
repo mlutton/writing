@@ -10,7 +10,7 @@ _Avoid_: pitch, ticket
 
 ### Draft
 
-The working text of an article in progress. It is refined, then given a [Humanizer pass](#humanizer-pass), before it is hashed for a persona round.
+The working text of an article in progress. It is refined, then given a [Humanizer pass](#humanizer-pass), before it is hashed for a persona round. For a dictated article already worked through section by section, refining may be skipped.
 
 _Avoid_: manuscript, rough copy
 
@@ -124,7 +124,7 @@ _Avoid_: style sheet, tone doc
 
 ### Humanizer pass
 
-The sentence-level pass that removes AI-writing tells. It runs after refining and before the review hash.
+The sentence-level pass that removes AI-writing tells. It runs after refining, where the draft is refined, and before the review hash.
 
 _Avoid_: AI detector, rewrite
 
